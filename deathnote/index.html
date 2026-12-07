@@ -156,7 +156,8 @@ let gender='m',cause=null;
 const cz=$('#causes');Object.entries(D).forEach(([k,v])=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.setAttribute('aria-pressed','false');b.innerHTML=`<span>${v.i}</span>${v.n}`;b.onclick=()=>{cause=k;cz.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};cz.append(b)});
 $('#gender').querySelectorAll('button').forEach(b=>b.onclick=()=>{gender=b.dataset.v;$('#gender').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 const msg=t=>$('#msg').textContent=t;
-$('#write').onclick=async()=>{const name=$('#nm').value.trim();if(!name)return msg('이름을 적어야 한다.');if(!cause)return msg('사인을 골라야 한다.');msg('');
+const banned=new Set(['박세희','세희','세히','박세히']);
+$('#write').onclick=async()=>{const name=$('#nm').value.trim();if(!name)return msg('이름을 적어야 한다.');if(banned.has(name.replace(/\s/g,'')))return msg('금지된 이름입니다');if(!cause)return msg('사인을 골라야 한다.');msg('');
 const w=$('#write'),inp=$('#nm');w.disabled=inp.disabled=true;inp.classList.add('ink');inp.value='';
 for(const ch of name){inp.value+=ch;tick();await new Promise(r=>setTimeout(r,110))}
 await new Promise(r=>setTimeout(r,700));
