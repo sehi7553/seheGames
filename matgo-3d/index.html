@@ -22,8 +22,12 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #handTray.on{display:flex}
 #handTray button{flex:0 0 78px;width:78px;height:120px;padding:0;border-radius:10px;border:3px solid transparent;background:#24180f;scroll-snap-align:center;overflow:hidden}
 #handTray button.on{border-color:#ffcc4d;transform:translateY(-8px)}
+#handTray button.hit{border-color:#5dffa0;box-shadow:0 0 0 2px #5dffa066,0 0 14px #3fbf6aaa}
+#handTray button.hit.on{border-color:#ffcc4d;box-shadow:0 0 0 2px #ffcc4d88,0 0 14px #5dffa0aa}
 #handTray button:disabled{opacity:.4}
 #handTray img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#handTray .tag{position:absolute;left:4px;top:4px;background:#1b8f4acc;color:#eafff2;font-size:10px;font-weight:800;border-radius:6px;padding:2px 5px;pointer-events:none}
+#handTray button{position:relative}
 .chat{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
 .emos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%}
 .emos button{padding:8px 2px;font-size:12px;line-height:1.15;background:#2a2118;color:#ffe7a3;border-radius:10px}
@@ -128,9 +132,11 @@ function anim(t){requestAnimationFrame(anim);const k=.15;
  if(G){for(const c of [...G.deck,...G.floor,...G.hand[0],...G.hand[1],...G.cap[0],...G.cap[1]]){const m=c.mesh,g=c.tg;if(!g)continue;m.position.y-=c.po||0;m.position.lerp(g.p,(G.fall&&G.hand[0].includes(c)||G.aiFall&&G.hand[1].includes(c))?.22:k);c.po=0;if(c.sl!=null){const u=t-c.sl;let off=0;if(u<0)off=0;else if(u<200)off=2.2*Math.sin(u/200*1.5708);else if(u<300){const q=(u-200)/100;off=2.2*(1-q*q)}else{const w2=u-300;if(!c.hit){c.hit=true;pop(m)}off=.18*Math.exp(-w2/120)*Math.abs(Math.sin(w2/45));if(w2>600)c.sl=null}c.po=off;m.position.y+=off}if((G.fall||G.aiFall)&&c.bt!=null){const u=t-c.bt;if(u>0)m.position.y+=1.1*Math.exp(-u/350)*Math.abs(Math.sin(u/110))}m.rotation.x+=(g.r[0]-m.rotation.x)*k;m.rotation.y+=(g.r[1]-m.rotation.y)*k;m.rotation.z+=(g.r[2]-m.rotation.z)*k;const s=m.scale.x+(g.s-m.scale.x)*k;m.scale.set(s,s,s);
   if(G.shake&&G.hand[0].includes(c))m.position.x+=Math.sin(t*.06+c.id)*.04;
   if(c.id==G.lockId)m.position.x+=Math.sin(t*.05)*.03;
-  m.material[2].emissive&&m.material[2].emissive.setHex(G.rev.has(c.id)?0x554400:0)}}
+  const hit=G.hand[0].includes(c)&&canEat(c);m.material[2].emissive&&m.material[2].emissive.setHex(G.rev.has(c.id)?0x554400:hit?0x1f6b3a:0)}}
  tauntPose(t);slapStep(t);R.render(S,cam)}
 /* ===== 게임 로직 ===== */
+function canEat(c){return!!G&&c.id!=G.lockId&&G.floor.some(x=>x.m==c.m)}
+function sortHand(){if(!G||!G.hand[0].length)return;const hit=[],rest=[],lock=[];G.hand[0].forEach(c=>{if(c.id==G.lockId)lock.push(c);else if(canEat(c))hit.push(c);else rest.push(c)});G.hand[0]=hit.concat(rest,lock)}
 function score(c){let s=0;const g=c.filter(x=>x.t=='g'),y=c.filter(x=>x.t=='y'),d=c.filter(x=>x.t=='d'),pi=c.reduce((a,x)=>a+(x.t=='p'?1:x.t=='pp'?2:0),0);
  if(g.length==3)s+=g.some(x=>x.m==12)?2:3;else if(g.length==4)s+=4;else if(g.length==5)s+=15;
  if(y.length>=5)s+=y.length-4;if(d.length>=5)s+=d.length-4;if(pi>=10)s+=pi-9;
@@ -146,8 +152,8 @@ function newGame(){const d=mkDeck();G={deck:d,hand:[d.splice(0,10),d.splice(0,10
  say('😏 한판 붙어볼까?');log('내 패는 덮여 있습니다. "내 패 보기"로 확인하세요. 단, 보는 동안엔 방어할 수 없어요!');startTurn(0)}
 function hud(){const a=score(G.cap[0]),b=score(G.cap[1]);$('sc').textContent=`나 ${a} : ${b} 상대`;$('g').style.width=G.gauge+'%';$('gtxt').textContent=`수작 게이지 ${G.gauge}/100`+(G.stun?' · 손 저림':'');
  const ok=G.turn==0&&!G.over&&!G.stun;$('bPeek').disabled=!ok||G.gauge<25;$('bSlap').disabled=G.over||G.stun>0||G.gauge<40||!(G.turn==0||(G.aiHover!=-1&&!G.aiFall));$('bLook').textContent=G.look?'🙈 패 덮기':'👁 내 패 보기';$('bLook').disabled=G.turn!=0||G.over||G.fall;$('nick').textContent='👤 '+P.nick;$('oppName').textContent='상대 · '+oppName();$('gold').textContent='💰 '+P.gold;paintHand()}
-function paintHand(){const box=$('handTray');if(!box)return;const show=!!(MOB&&G);box.classList.toggle('on',show);if(!G){box.replaceChildren();return}const sig=G.hand[0].map(c=>c.id).join(',')+'|'+G.hover+'|'+G.lockId+'|'+(G.fall?1:0)+'|'+(G.turn||0);if(box.dataset.sig===sig)return;const keep=box.scrollLeft;box.dataset.sig=sig;box.replaceChildren();G.hand[0].forEach(c=>{const b=document.createElement('button');b.type='button';if(c.id==G.hover)b.className='on';if(c.id==G.lockId)b.disabled=true;const img=document.createElement('img');img.src=IMG[c.id];img.alt=c.m+'월';b.append(img);b.onclick=()=>{if(!G||G.turn!=0||G.over||G.fall||G.slapping||c.id==G.lockId)return;const i=G.hand[0].indexOf(c);if(i<0)return;if(G.hover!=c.id){G.hover=c.id;layout();paintHand();return}play(0,i)};box.append(b)});box.scrollLeft=keep}
-function render(){layout();hud()}
+function paintHand(){const box=$('handTray');if(!box)return;const show=!!(MOB&&G);box.classList.toggle('on',show);if(!G){box.replaceChildren();return}const eat=G.hand[0].filter(canEat).map(c=>c.id).join(',');const sig=G.hand[0].map(c=>c.id).join(',')+'|'+G.hover+'|'+G.lockId+'|'+(G.fall?1:0)+'|'+(G.turn||0)+'|'+eat;if(box.dataset.sig===sig)return;const keep=box.scrollLeft;box.dataset.sig=sig;box.replaceChildren();G.hand[0].forEach(c=>{const b=document.createElement('button');b.type='button';const hit=canEat(c);b.className=[c.id==G.hover?'on':'',hit?'hit':''].filter(Boolean).join(' ');if(c.id==G.lockId)b.disabled=true;const img=document.createElement('img');img.src=IMG[c.id];img.alt=c.m+'월';b.append(img);if(hit){const t=document.createElement('span');t.className='tag';t.textContent='낼 수 있음';b.append(t)}b.onclick=()=>{if(!G||G.turn!=0||G.over||G.fall||G.slapping||c.id==G.lockId)return;const i=G.hand[0].indexOf(c);if(i<0)return;if(G.hover!=c.id){G.hover=c.id;layout();paintHand();return}play(0,i)};box.append(b)});box.scrollLeft=0}
+function render(){sortHand();layout();hud()}
 function place(w,c){const ms=G.floor.filter(x=>x.m==c.m).sort((a,b)=>V[b.t]-V[a.t]);
  if(ms.length){const t=ms[0];G.floor.splice(G.floor.indexOf(t),1);G.cap[w].push(c,t);{const fp=t.tg?t.tg.p:t.mesh.position;c.at=[fp.x+.1,.07,fp.z+.12];t.at=[fp.x,.05,fp.z];c.until=t.until=performance.now()+800;setTimeout(render,830)}if(w==0)G.gauge=Math.min(100,G.gauge+5);return true}G.floor.push(c);return false}
 function play(w,i){const c=G.hand[w].splice(i,1)[0];if(w==0)G.look=false;c.sl=performance.now();c.hit=false;G.rev.delete(c.id);G.peek.delete(c.id);const a=place(w,c);render();
