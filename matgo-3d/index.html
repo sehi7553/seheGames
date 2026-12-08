@@ -25,12 +25,12 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #handTray button:disabled{opacity:.4}
 #handTray img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .chat{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
-.emos{display:flex;gap:4px;width:100%}
-.emos button{flex:1;padding:6px 0;font-size:20px;background:#2a2118;color:#fff;border-radius:10px}
+.emos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%}
+.emos button{padding:8px 2px;font-size:12px;line-height:1.15;background:#2a2118;color:#ffe7a3;border-radius:10px}
 .chat input{flex:1;min-width:0;width:auto;margin:0;text-align:left;padding:10px;font-size:16px}
 #bChat{flex:0 0 auto;padding:10px 12px}
-.emoFloat{position:fixed;left:50%;transform:translate(-50%,-50%) scale(1);font-size:76px;z-index:6;pointer-events:none;animation:emo .9s ease forwards;filter:drop-shadow(0 6px 0 #000a)}
-@keyframes emo{0%{transform:translate(-50%,-40%) scale(.4);opacity:0}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+.tauntFlash{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;font:900 28px system-ui;color:#ffcc4d;text-shadow:0 3px 0 #7a1a1a,0 0 18px #000;opacity:0;animation:tf 1.1s ease forwards}
+@keyframes tf{0%{opacity:0;transform:translate(-50%,-40%) scale(.7)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}100%{opacity:0;transform:translate(-50%,-78%) scale(1)}}
 .bot>*{pointer-events:auto}
 .gauge,.timer{height:8px;background:#0008;border-radius:9px;overflow:hidden;margin-top:4px}.gauge>div{height:100%;background:linear-gradient(90deg,#ffcc4d,#e5484d);width:0;transition:width .3s}.timer>div{height:100%;background:#7fd6ff}
 .me{font-size:12px;opacity:.9;text-align:center;margin-top:2px}
@@ -46,7 +46,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:0;width:100%;text-align:
 <div class="top"><div class="bar"><span class="pill" id="nick"></span><span class="pill" id="sc">-</span><span class="pill" id="gold"></span></div><div class="plate" id="oppName">상대 · 고수 할배</div><div class="bubble" id="bub"></div></div>
 <div class="bot"><div id="mine" class="mine"></div><div class="timer"><div id="tm"></div></div><div class="gauge"><div id="g"></div></div><div class="me" id="gtxt"></div>
 <div id="handTray"></div>
-<div class="chat"><div class="emos" id="emos"></div><input id="inChat" maxlength="40" placeholder="하고 싶은 말" enterkeyhint="send" autocomplete="off"><button type="button" id="bChat">전송</button></div>
+<div class="chat"><div class="emos" id="emos"></div><input id="inChat" maxlength="40" placeholder="약올리는 말" enterkeyhint="send" autocomplete="off"><button type="button" id="bChat">전송</button></div>
 <div class="ctrl"><button id="bLook" class="alt">👁 내 패 보기</button><button id="bPeek">👀 훔쳐보기 (25)</button><button id="bSlap">✋ 패 치기 (40)</button></div><div id="log"></div></div>
 <div class="ov on" id="ovStart"><div class="box"><h2>🎴 탁! 방해형 맞고 3D</h2><div style="font-size:13px">친선전 · 상대: 고수 할배<br>5점 이상 나면 고/스톱<br>내 패는 처음엔 덮여 있어요. 보는 동안엔 방어 불가!<br>패를 터치해서 내세요</div><div style="font-size:10px;opacity:.7;margin-top:6px">카드 그림: Louie Mantia, Wikimedia Commons, CC BY-SA 4.0 (PySolFC 카드셋 가공)</div><input id="inNick" maxlength="8" placeholder="닉네임 입력"><button id="bStart">게임 시작</button></div></div>
 <div class="ov" id="ovGS"><div class="box"><h2 id="gsT"></h2><div style="display:flex;gap:8px"><button id="bGo">고!</button><button class="alt" id="bStop">스톱</button></div></div></div>
@@ -74,14 +74,37 @@ const lamp=new THREE.SpotLight(0xffd9a0,2.1,60,.78,.6,1);lamp.position.set(0,12,
 const tb=new THREE.Mesh(new THREE.BoxGeometry(12,.5,18),new THREE.MeshStandardMaterial({color:0x24130a,roughness:.6}));tb.position.y=-.27;tb.receiveShadow=true;S.add(tb);
 const felt=new THREE.Mesh(new THREE.BoxGeometry(11,.02,17),new THREE.MeshStandardMaterial({color:0x0e3326,roughness:.95}));felt.position.y=-.01;felt.receiveShadow=true;S.add(felt);
 const fl2=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x0a0705}));fl2.rotation.x=-PI/2;fl2.position.y=-3;S.add(fl2);
-/* 상대 캐릭터: 고수 할배 */
-const ch=new THREE.Group(),mt=c=>new THREE.MeshStandardMaterial({color:c,roughness:.7}),add=(g,m,p)=>{const o=new THREE.Mesh(g,m);o.position.set(...p);o.castShadow=true;ch.add(o);return o};
-add(new THREE.CylinderGeometry(1.1,2,3.2,24),mt(0x3b5f8a),[0,1.6,0]);const head=add(new THREE.SphereGeometry(1,24,18),mt(0xe8b98f),[0,3.9,0]);
-add(new THREE.CylinderGeometry(1.5,1.5,.07,24),mt(0x111111),[0,4.65,0]);add(new THREE.CylinderGeometry(.7,.8,.9,20),mt(0x111111),[0,5.15,0]);
-add(new THREE.SphereGeometry(.12,10,8),mt(0x111111),[-.35,4.05,.9]);add(new THREE.SphereGeometry(.12,10,8),mt(0x111111),[.35,4.05,.9]);
-const bd=add(new THREE.ConeGeometry(.7,1.6,16),mt(0xf5f5f5),[0,3.0,.55]);bd.rotation.x=PI;
-[-1,1].forEach(s=>add(new THREE.SphereGeometry(.45,12,10),mt(0xe8b98f),[s*1.5,1.4,1.6]));
-ch.position.set(0,0,-9.8);S.add(ch);
+/* 상대 캐릭터: 고수 할배 + 약올리기 동작 */
+const ch=new THREE.Group(),mt=c=>new THREE.MeshStandardMaterial({color:c,roughness:.7}),add=(g,m,p,root)=>{const o=new THREE.Mesh(g,m);o.position.set(...p);o.castShadow=true;(root||ch).add(o);return o};
+const body=add(new THREE.CylinderGeometry(1.1,2,3.2,24),mt(0x3b5f8a),[0,1.6,0]);
+const head=new THREE.Group();head.position.set(0,3.9,0);ch.add(head);
+add(new THREE.SphereGeometry(1,24,18),mt(0xe8b98f),[0,0,0],head);
+add(new THREE.CylinderGeometry(1.5,1.5,.07,24),mt(0x111111),[0,.75,0],head);add(new THREE.CylinderGeometry(.7,.8,.9,20),mt(0x111111),[0,1.25,0],head);
+add(new THREE.SphereGeometry(.12,10,8),mt(0x111111),[-.35,.15,.9],head);add(new THREE.SphereGeometry(.12,10,8),mt(0x111111),[.35,.15,.9],head);
+const bd=add(new THREE.ConeGeometry(.7,1.6,16),mt(0xf5f5f5),[0,-.9,.55],head);bd.rotation.x=PI;
+const Larm=new THREE.Group(),Rarm=new THREE.Group();Larm.position.set(-1.35,2.5,0);Rarm.position.set(1.35,2.5,0);ch.add(Larm,Rarm);
+add(new THREE.CylinderGeometry(.22,.28,1.7,10),mt(0x3b5f8a),[0,-.7,0],Larm);add(new THREE.SphereGeometry(.32,10,8),mt(0xe8b98f),[0,-1.55,0],Larm);
+add(new THREE.CylinderGeometry(.22,.28,1.7,10),mt(0x3b5f8a),[0,-.7,0],Rarm);add(new THREE.SphereGeometry(.32,10,8),mt(0xe8b98f),[0,-1.55,0],Rarm);
+const CH0={x:0,y:0,z:-9.8};ch.position.set(CH0.x,CH0.y,CH0.z);S.add(ch);
+let TAUNT=null;const TAUNTS={
+ tea:{label:'티배깅',line:'ㅋㅋ 앉아~'},
+ lol:{label:'손가락질',line:'너 실화냐?'},
+ clap:{label:'조롱 박수',line:'와~ 대단하다~'},
+ dance:{label:'승리춤',line:'내가 이김 ㅋ'},
+ shrug:{label:'무시하기',line:'누가 졌더라?'},
+ flex:{label:'폼잡기',line:'아직 멀었다'}
+};
+function playTaunt(k,fromMe){if(!TAUNTS[k])return;const mine=!!fromMe;if(!mine||!ONL.on)TAUNT={k,t0:performance.now(),fromMe:mine};const line=TAUNTS[k].line;if(mine)showMine(line,false);else showOpp(line,false);const d=document.createElement('div');d.className='tauntFlash';d.textContent=TAUNTS[k].label;document.body.append(d);setTimeout(()=>d.remove(),1100)}
+function tauntPose(t){const idleY=Math.sin(t*.002)*.08;Larm.rotation.set(.35,0,.45);Rarm.rotation.set(.35,0,-.45);head.rotation.set(0,0,0);ch.rotation.set(0,0,0);ch.position.set(CH0.x,CH0.y+idleY,CH0.z);body.scale.set(1,1,1);
+ if(!TAUNT){const st=G?G.st:0;if(st==1)ch.rotation.z=Math.sin(t*.004)*.06;if(st==2)head.rotation.z=Math.sin(t*.006)*.15;if(st==3){ch.position.x=CH0.x+Math.sin(t*.05)*.15;head.rotation.y=Math.sin(t*.02)*.2}return}
+ const u=(t-TAUNT.t0)/1000;if(u>2.4){TAUNT=null;return}const k=TAUNT.k;
+ if(k=='tea'){const q=Math.abs(Math.sin(u*10.5));ch.position.y=CH0.y-1.15*q;body.scale.set(1.08,.72+q*.2,1.08);head.rotation.x=.35;Larm.rotation.set(1.1,0,.2);Rarm.rotation.set(1.1,0,-.2)}
+ else if(k=='lol'){head.rotation.y=Math.sin(u*14)*.35;head.rotation.z=Math.sin(u*10)*.12;Rarm.rotation.set(-1.5,0,-.2);Rarm.position.z=.2;Larm.rotation.set(.8,0,.6);ch.rotation.y=Math.sin(u*6)*.08}
+ else if(k=='clap'){const a=.9+Math.abs(Math.sin(u*16))*.7;Larm.rotation.set(-a,.4,.1);Rarm.rotation.set(-a,-.4,-.1);head.rotation.x=-.15;ch.position.y=CH0.y+Math.abs(Math.sin(u*8))*.05}
+ else if(k=='dance'){ch.position.y=CH0.y+Math.abs(Math.sin(u*12))*.55;ch.rotation.y=Math.sin(u*8)*.55;ch.rotation.z=Math.sin(u*10)*.18;Larm.rotation.set(-1.4+Math.sin(u*12)*.4,0,.2);Rarm.rotation.set(-1.4-Math.sin(u*12)*.4,0,-.2);head.rotation.z=Math.sin(u*12)*.25}
+ else if(k=='shrug'){head.rotation.y=.85+Math.sin(u*3)*.08;Larm.rotation.set(-.2,0,1.15);Rarm.rotation.set(-.2,0,-1.15);ch.rotation.y=.25}
+ else if(k=='flex'){ch.position.y=CH0.y+.2;Larm.rotation.set(-2.1,0,1.1);Rarm.rotation.set(-2.1,0,-1.1);head.rotation.x=-.25;body.scale.set(1.12,1,1.12)}
+ Larm.position.set(-1.35,2.5,k=='lol'?.35:0);Rarm.position.set(1.35,2.5,k=='lol'?.35:0)}
 /* 카드 메시 */
 const back=ltx(BACK),side=new THREE.MeshStandardMaterial({color:0xefe6cc}),GEO=new THREE.BoxGeometry(.62,.025,1),M=[];
 const bm=new THREE.MeshStandardMaterial({map:back,roughness:.5});
@@ -106,8 +129,7 @@ function anim(t){requestAnimationFrame(anim);const k=.15;
   if(G.shake&&G.hand[0].includes(c))m.position.x+=Math.sin(t*.06+c.id)*.04;
   if(c.id==G.lockId)m.position.x+=Math.sin(t*.05)*.03;
   m.material[2].emissive&&m.material[2].emissive.setHex(G.rev.has(c.id)?0x554400:0)}}
- const st=G?G.st:0;ch.position.y=Math.sin(t*.002)*.08;ch.rotation.z=st==1?Math.sin(t*.004)*.06:0;ch.position.x=st==3?Math.sin(t*.05)*.15:0;head.rotation.z=st==2?Math.sin(t*.006)*.15:0;
- slapStep(t);R.render(S,cam)}
+ tauntPose(t);slapStep(t);R.render(S,cam)}
 /* ===== 게임 로직 ===== */
 function score(c){let s=0;const g=c.filter(x=>x.t=='g'),y=c.filter(x=>x.t=='y'),d=c.filter(x=>x.t=='d'),pi=c.reduce((a,x)=>a+(x.t=='p'?1:x.t=='pp'?2:0),0);
  if(g.length==3)s+=g.some(x=>x.m==12)?2:3;else if(g.length==4)s+=4;else if(g.length==5)s+=15;
@@ -307,7 +329,7 @@ function onMsg(m){if(m.isMe)return;const o=m.data;if(!o||typeof o!='object')retu
  case 'slap':remoteSlap();break;
  case 'peek':log('👀 상대가 내 패를 훔쳐봤을 수 있다…');say('🤨 누가 쳐다보는데?');break;
  case 'chat':{const text=String(o.text||'').replace(/\s+/g,' ').trim().slice(0,40);if(text)showOpp(text,false);break}
- case 'emo':{const e=String(o.e||'');if(EMOS.includes(e)){showOpp(e,true);popEmo(e,false)}break}
+ case 'taunt':{const k=String(o.k||'');if(TAUNTS[k])playTaunt(k,false);break}
  case 'res':if(!ONL.pend||!G)break;ONL.pend=false;
   if(o.k=='fall')myFall();
   else if(o.k=='block'){say('✊ 어림없지!');log('상대가 움켜쥐어 막았다! 손 저림 1턴');G.stun=2;render()}
@@ -349,13 +371,11 @@ async function goOnline(host){if(ONL.on||netBusy)return;A();const code=($('inRoo
  if(host)$('onMsg').textContent=`상대를 기다리는 중… 친구에게 방 코드 "${code}"를 알려주세요`;
  else{$('onMsg').textContent='방장을 찾는 중…';send({t:'join',nick:P.nick});ONL.jt=setInterval(()=>send({t:'join',nick:P.nick}),1500)}}
 $('bHost').onclick=()=>goOnline(true);$('bJoin').onclick=()=>goOnline(false);
-const EMOS=['😂','🔥','👏','😱','😭','👍'];
-let mineT=0;
+let mineT=0,tauntCool=0;
 function showMine(text,big){const el=$('mine');el.replaceChildren();const w=document.createElement('div');w.className='who';w.textContent=P.nick;el.append(w);const line=document.createElement('div');if(big)line.className='bigEmo';line.textContent=text;el.append(line);el.classList.add('on');clearTimeout(mineT);mineT=setTimeout(()=>el.classList.remove('on'),4000)}
-function popEmo(e,mine){const d=document.createElement('div');d.className='emoFloat';d.textContent=e;d.style.top=mine?'70%':'34%';document.body.append(d);setTimeout(()=>d.remove(),900)}
 function sendChat(){const text=($('inChat').value||'').replace(/\s+/g,' ').trim().slice(0,40);if(!text)return;$('inChat').value='';showMine(text,false);send({t:'chat',text})}
-function sendEmo(e){if(!EMOS.includes(e))return;showMine(e,true);popEmo(e,true);send({t:'emo',e})}
-EMOS.forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.setAttribute('aria-label',e+' 보내기');b.onclick=()=>sendEmo(e);$('emos').append(b)});
+function sendTaunt(k){if(!TAUNTS[k]||performance.now()<tauntCool)return;tauntCool=performance.now()+1800;playTaunt(k,true);send({t:'taunt',k});if(!ONL.on)setTimeout(()=>{if(G&&!G.over){say('😤 흥, 애들이나 하는 짓이지');}},900)}
+Object.keys(TAUNTS).forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=TAUNTS[k].label;b.setAttribute('aria-label',TAUNTS[k].label);b.onclick=()=>sendTaunt(k);$('emos').append(b)});
 $('bChat').onclick=()=>sendChat();
 $('inChat').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();sendChat()}});
 buildCards();fit();$('nick').textContent='👤 '+P.nick;$('gold').textContent='💰 '+P.gold;requestAnimationFrame(anim);
