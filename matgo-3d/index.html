@@ -18,21 +18,16 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 .bigEmo{font-size:36px;line-height:1.1}
 .mine{display:none;position:fixed;z-index:4;left:50%;top:248px;transform:translateX(-50%);width:max-content;max-width:92vw;background:#1b140ef5;color:#fff8e8;border:3px solid #ffcc4d;border-radius:16px;padding:10px 14px;font-size:18px;font-weight:800;text-align:center;box-shadow:0 6px 16px #000c;pointer-events:none}
 .mine.on{display:block}
-#handTray{display:none;gap:8px;overflow-x:auto;padding:2px 0 6px;scroll-snap-type:x mandatory}
-#handTray.on{display:flex}
-#handTray button{flex:0 0 78px;width:78px;height:120px;padding:0;border-radius:10px;border:3px solid transparent;background:#24180f;scroll-snap-align:center;overflow:hidden}
-#handTray button.on{border-color:#ffcc4d;transform:translateY(-8px)}
-#handTray button.hit{border-color:#5dffa0;box-shadow:0 0 0 2px #5dffa066,0 0 14px #3fbf6aaa}
-#handTray button.hit.on{border-color:#ffcc4d;box-shadow:0 0 0 2px #ffcc4d88,0 0 14px #5dffa0aa}
-#handTray button:disabled{opacity:.4}
-#handTray img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-#handTray .tag{position:absolute;left:4px;top:4px;background:#1b8f4acc;color:#eafff2;font-size:10px;font-weight:800;border-radius:6px;padding:2px 5px;pointer-events:none}
-#handTray button{position:relative}
-.chat{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
-.emos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%}
-.emos button{padding:8px 2px;font-size:12px;line-height:1.15;background:#2a2118;color:#ffe7a3;border-radius:10px}
-.chat input{flex:1;min-width:0;width:auto;margin:0;text-align:left;padding:10px;font-size:16px}
-#bChat{flex:0 0 auto;padding:10px 12px}
+.chat{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center}
+.emos{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%}
+.emos button{padding:6px 2px;font-size:11px;line-height:1.1;background:#2a2118;color:#ffe7a3;border-radius:10px}
+.chat input{flex:1;min-width:0;width:auto;margin:0;text-align:left;padding:8px;font-size:15px}
+#bChat{flex:0 0 auto;padding:8px 10px}
+.zone.perfect{left:46%;width:12%;background:#ffcc4dcc}
+.zone.good{left:34%;width:36%;background:#3fbf6a66}
+.slapHint{font-size:13px;opacity:.9;margin-top:4px}
+#bSlap.hot{animation:hot .45s ease infinite alternate;box-shadow:0 0 0 2px #ffcc4d}
+@keyframes hot{from{transform:scale(1)}to{transform:scale(1.05)}}
 .tauntFlash{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;font:900 28px system-ui;color:#ffcc4d;text-shadow:0 3px 0 #7a1a1a,0 0 18px #000;opacity:0;animation:tf 1.1s ease forwards}
 @keyframes tf{0%{opacity:0;transform:translate(-50%,-40%) scale(.7)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}100%{opacity:0;transform:translate(-50%,-78%) scale(1)}}
 .bot>*{pointer-events:auto}
@@ -49,12 +44,11 @@ input{font:inherit;padding:8px;border-radius:8px;border:0;width:100%;text-align:
 </style></head><body>
 <div class="top"><div class="bar"><span class="pill" id="nick"></span><span class="pill" id="sc">-</span><span class="pill" id="gold"></span></div><div class="plate" id="oppName">상대 · 고수 할배</div><div class="bubble" id="bub"></div></div>
 <div class="bot"><div id="mine" class="mine"></div><div class="timer"><div id="tm"></div></div><div class="gauge"><div id="g"></div></div><div class="me" id="gtxt"></div>
-<div id="handTray"></div>
 <div class="chat"><div class="emos" id="emos"></div><input id="inChat" maxlength="40" placeholder="약올리는 말" enterkeyhint="send" autocomplete="off"><button type="button" id="bChat">전송</button></div>
-<div class="ctrl"><button id="bLook" class="alt">👁 내 패 보기</button><button id="bPeek">👀 훔쳐보기 (25)</button><button id="bSlap">✋ 패 치기 (40)</button></div><div id="log"></div></div>
+<div class="ctrl"><button id="bLook" class="alt">👁 내 패 보기</button><button id="bPeek">👀 훔쳐보기 (25)</button><button id="bSlap">✋ 패 치기</button></div><div id="log"></div></div>
 <div class="ov on" id="ovStart"><div class="box"><h2>🎴 탁! 방해형 맞고 3D</h2><div style="font-size:13px">친선전 · 상대: 고수 할배<br>5점 이상 나면 고/스톱<br>내 패는 처음엔 덮여 있어요. 보는 동안엔 방어 불가!<br>패를 터치해서 내세요</div><div style="font-size:10px;opacity:.7;margin-top:6px">카드 그림: Louie Mantia, Wikimedia Commons, CC BY-SA 4.0 (PySolFC 카드셋 가공)</div><input id="inNick" maxlength="8" placeholder="닉네임 입력"><button id="bStart">게임 시작</button></div></div>
 <div class="ov" id="ovGS"><div class="box"><h2 id="gsT"></h2><div style="display:flex;gap:8px"><button id="bGo">고!</button><button class="alt" id="bStop">스톱</button></div></div></div>
-<div class="ov" id="ovSlap"><div class="box"><h2>✋ 타이밍을 맞춰라</h2><div class="meter"><div class="zone"></div><div class="mk" id="mk"></div></div><button id="bHit">탁!</button></div></div>
+<div class="ov" id="ovSlap"><div class="box"><h2 id="slapT">✋ 타이밍을 맞춰라</h2><div class="slapHint" id="slapH">노란 구간=완벽 · 초록=성공</div><div class="meter"><div class="zone good"></div><div class="zone perfect"></div><div class="mk" id="mk"></div></div><button id="bHit">탁!</button></div></div>
 <div class="ov" id="ovAlert"><div class="box"><h2 id="alT"></h2><button id="bDef"></button></div></div>
 <div class="ov" id="ovEnd"><div class="box"><h2 id="enT"></h2><div id="enD" style="margin-bottom:10px"></div><button id="bAgain">다시 하기</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -71,7 +65,7 @@ const TL=new THREE.TextureLoader(),ltx=u=>{const t=TL.load(u);t.encoding=THREE.s
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.outputEncoding=THREE.sRGBEncoding;document.body.prepend(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x050403);S.fog=new THREE.Fog(0x050403,20,46);
 const cam=new THREE.PerspectiveCamera(45,1,.1,120);const LOOK=new THREE.Vector3(0,0,.8);let MOB=false;
-function fit(){const w=innerWidth,h=innerHeight,a=w/h;MOB=h>w*1.05||w<540;R.setSize(w,h);cam.aspect=a;cam.fov=MOB?34:45;let lookZ;if(MOB){cam.position.set(0,8.4,11.2);lookZ=.2}else{const d=Math.max(14,Math.min(28,5.2/(.414*a)));cam.position.set(0,d*.84,d*.56+1.5);lookZ=.8}LOOK.set(0,0,lookZ);cam.lookAt(LOOK);cam.updateProjectionMatrix();if(G)layout()}
+function fit(){const w=innerWidth,h=innerHeight,a=w/h;MOB=h>w*1.05||w<540;R.setSize(w,h);cam.aspect=a;cam.fov=MOB?36:45;let lookZ;if(MOB){cam.position.set(0,8.1,10.8);lookZ=.35}else{const d=Math.max(14,Math.min(28,5.2/(.414*a)));cam.position.set(0,d*.84,d*.56+1.5);lookZ=.8}LOOK.set(0,0,lookZ);cam.lookAt(LOOK);cam.updateProjectionMatrix();if(G)layout()}
 addEventListener('resize',fit);
 S.add(new THREE.AmbientLight(0x6a5a50,.3));const sun=new THREE.DirectionalLight(0xffb870,.35);sun.position.set(-5,14,6);sun.castShadow=false;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10});S.add(sun);
 const lamp=new THREE.SpotLight(0xffd9a0,2.1,60,.78,.6,1);lamp.position.set(0,12,1);lamp.target.position.set(0,0,0);S.add(lamp.target);lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);S.add(lamp);
@@ -124,9 +118,15 @@ function layout(){const set=(c,p,r,s=1)=>{c.tg={p:new THREE.Vector3(...p),r,s}};
  G.floor.forEach((c,i)=>{const r=i/8|0,cnt=Math.min(8,G.floor.length-r*8);set(c,[(i%8-(cnt-1)/2)*.8+.3,.04,(r-(Rw-1)/2)*1.2],[0,((c.id*37)%11-5)*.02,0])});
  const GX=[-4.2,-3,-1.2,1],GS=[.2,.19,.2,.13],ix={g:0,y:1,d:2,p:3,pp:3};
  G.cap.forEach((a,w)=>{const n=[0,0,0,0];a.forEach(c=>{const g=ix[c.t],k=n[g]++;c.until>performance.now()?set(c,c.at,[0,0,0]):set(c,[GX[g]+k*GS[g],.04+k*.008,w?-3.2:3.2],[0,0,0],.55)})});
- const h0=G.hand[0],n0=h0.length,gap0=MOB?Math.min(.46,2.52/Math.max(1,n0-1)):.58,sc0=MOB?1.2:1,zH=MOB?7.6:4.8,yH=MOB?.35:.9;
- h0.forEach((c,i)=>{if(G.fall){const q=c.fp||(c.fp=[(Math.random()-.5)*7,4+Math.random()*2.6,Math.random()*6.28]);set(c,[q[0],.04+i*.004,q[1]],[0,q[2],0],sc0);return}const hv=c.id==G.hover&&c.id!=G.lockId?.3:0,lk=c.id==G.lockId,mid=(n0-1)/2;const rx=lk?(MOB?1.15:1.3):(c.id==G.hover?(MOB?.45:.5):(MOB?1.05:.85));set(c,[(i-mid)*gap0,lk?.35:yH+hv*.85+i*.003+(G.hover!=-1?.04:0),lk?2.15:zH-hv*.45],[rx,MOB?(i-mid)*.02:0,0],hv?sc0*1.12:sc0)});
- const h1=G.hand[1],n1=h1.length,gap1=MOB?.42:.46,sc1=MOB?1.25:1;h1.forEach((c,i)=>{const x=(i-(n1-1)/2)*gap1;if(G.aiFall){const q=c.fp||(c.fp=[(Math.random()-.5)*7,-4.3-Math.random()*2.4,Math.random()*6.28]);set(c,[q[0],.04+i*.004,q[1]],[0,q[2],0],sc1);return}const hv=c.id==G.aiHover;if(G.peek.has(c.id))set(c,[x,.8,-5.2],[.9,0,0],sc1);else if(G.rev.has(c.id)&&!hv)set(c,[x,.8,-4.6],[.9,0,0],sc1);else set(c,[x,.8+(hv?.3:0),-5.6+(hv?.5:0)],[hv?.6:.85,0,PI],sc1)})}
+ const h0=G.hand[0],n0=h0.length,gap0=MOB?Math.min(.48,2.55/Math.max(1,n0-1)):.58,sc0=MOB?1.62:1,zH=MOB?2.4:4.8,yH=MOB?1.12:.9;
+ h0.forEach((c,i)=>{
+  if(G.fall){const q=c.fp||(c.fp=[(Math.random()-.5)*7,4+Math.random()*2.6,Math.random()*6.28]);set(c,[q[0],.04+i*.004,q[1]],[0,q[2],0],sc0);return}
+  const hit=canEat(c),hv=(c.id==G.hover&&c.id!=G.lockId)?0.3:0,lk=c.id==G.lockId,mid=(n0-1)/2;
+  let rx=MOB?1.08:0.85;if(lk)rx=MOB?1.15:1.3;else if(c.id==G.hover)rx=MOB?0.42:0.5;
+  const lift=(hit&&MOB)?0.12:0,y=lk?0.35:yH+lift+hv*0.9+i*0.003+(G.hover!=-1?0.04:0),z=lk?2.2:zH-hv*0.55;
+  let sc=sc0;if(hv)sc=sc0*1.14;else if(hit&&MOB)sc=sc0*1.06;
+  set(c,[(i-mid)*gap0,y,z],[rx,MOB?(i-mid)*0.02:0,0],sc)});
+ const h1=G.hand[1],n1=h1.length,gap1=MOB?0.4:0.46,sc1=MOB?1.2:1;h1.forEach((c,i)=>{const x=(i-(n1-1)/2)*gap1;if(G.aiFall){const q=c.fp||(c.fp=[(Math.random()-.5)*7,-4.3-Math.random()*2.4,Math.random()*6.28]);set(c,[q[0],.04+i*.004,q[1]],[0,q[2],0],sc1);return}const hv=c.id==G.aiHover;if(G.peek.has(c.id))set(c,[x,.8,-5.2],[.9,0,0],sc1);else if(G.rev.has(c.id)&&!hv)set(c,[x,.8,-4.6],[.9,0,0],sc1);else set(c,[x,.85+(hv?0.45:0),-5.35+(hv?0.7:0)],[hv?0.45:0.85,0,PI],hv?sc1*1.15:sc1)})}
 let T0=0;
 function anim(t){requestAnimationFrame(anim);const k=.15;
  if(G){for(const c of [...G.deck,...G.floor,...G.hand[0],...G.hand[1],...G.cap[0],...G.cap[1]]){const m=c.mesh,g=c.tg;if(!g)continue;m.position.y-=c.po||0;m.position.lerp(g.p,(G.fall&&G.hand[0].includes(c)||G.aiFall&&G.hand[1].includes(c))?.22:k);c.po=0;if(c.sl!=null){const u=t-c.sl;let off=0;if(u<0)off=0;else if(u<200)off=2.2*Math.sin(u/200*1.5708);else if(u<300){const q=(u-200)/100;off=2.2*(1-q*q)}else{const w2=u-300;if(!c.hit){c.hit=true;pop(m)}off=.18*Math.exp(-w2/120)*Math.abs(Math.sin(w2/45));if(w2>600)c.sl=null}c.po=off;m.position.y+=off}if((G.fall||G.aiFall)&&c.bt!=null){const u=t-c.bt;if(u>0)m.position.y+=1.1*Math.exp(-u/350)*Math.abs(Math.sin(u/110))}m.rotation.x+=(g.r[0]-m.rotation.x)*k;m.rotation.y+=(g.r[1]-m.rotation.y)*k;m.rotation.z+=(g.r[2]-m.rotation.z)*k;const s=m.scale.x+(g.s-m.scale.x)*k;m.scale.set(s,s,s);
@@ -151,8 +151,9 @@ function log(t){$('log').textContent=t}
 function newGame(){const d=mkDeck();G={deck:d,hand:[d.splice(0,10),d.splice(0,10)],floor:d.splice(0,8),cap:[[],[]],last:[0,0],go:[0,0],gauge:30,stun:0,slow:0,turn:0,rev:new Set(),peek:new Set(),lockId:-1,hover:-1,shake:false,over:false,st:0,look:false,fall:false};
  say('😏 한판 붙어볼까?');log('내 패는 덮여 있습니다. "내 패 보기"로 확인하세요. 단, 보는 동안엔 방어할 수 없어요!');startTurn(0)}
 function hud(){const a=score(G.cap[0]),b=score(G.cap[1]);$('sc').textContent=`나 ${a} : ${b} 상대`;$('g').style.width=G.gauge+'%';$('gtxt').textContent=`수작 게이지 ${G.gauge}/100`+(G.stun?' · 손 저림':'');
- const ok=G.turn==0&&!G.over&&!G.stun;$('bPeek').disabled=!ok||G.gauge<25;$('bSlap').disabled=G.over||G.stun>0||G.gauge<40||!(G.turn==0||(G.aiHover!=-1&&!G.aiFall));$('bLook').textContent=G.look?'🙈 패 덮기':'👁 내 패 보기';$('bLook').disabled=G.turn!=0||G.over||G.fall;$('nick').textContent='👤 '+P.nick;$('oppName').textContent='상대 · '+oppName();$('gold').textContent='💰 '+P.gold;paintHand()}
-function paintHand(){const box=$('handTray');if(!box)return;const show=!!(MOB&&G);box.classList.toggle('on',show);if(!G){box.replaceChildren();return}const eat=G.hand[0].filter(canEat).map(c=>c.id).join(',');const sig=G.hand[0].map(c=>c.id).join(',')+'|'+G.hover+'|'+G.lockId+'|'+(G.fall?1:0)+'|'+(G.turn||0)+'|'+eat;if(box.dataset.sig===sig)return;const keep=box.scrollLeft;box.dataset.sig=sig;box.replaceChildren();G.hand[0].forEach(c=>{const b=document.createElement('button');b.type='button';const hit=canEat(c);b.className=[c.id==G.hover?'on':'',hit?'hit':''].filter(Boolean).join(' ');if(c.id==G.lockId)b.disabled=true;const img=document.createElement('img');img.src=IMG[c.id];img.alt=c.m+'월';b.append(img);if(hit){const t=document.createElement('span');t.className='tag';t.textContent='낼 수 있음';b.append(t)}b.onclick=()=>{if(!G||G.turn!=0||G.over||G.fall||G.slapping||c.id==G.lockId)return;const i=G.hand[0].indexOf(c);if(i<0)return;if(G.hover!=c.id){G.hover=c.id;layout();paintHand();return}play(0,i)};box.append(b)});box.scrollLeft=0}
+ const counter=!!(G.aiHover!=-1&&!G.aiFall&&(G.turn==1||ONL.on)),cost=slapCost();
+ const ok=G.turn==0&&!G.over&&!G.stun;$('bPeek').disabled=!ok||G.gauge<25;$('bSlap').disabled=G.over||G.stun>0||G.gauge<cost||!(G.turn==0||counter);$('bSlap').textContent=counter?'⚡ 지금 치기!':'✋ 패 치기 ('+cost+')';$('bSlap').classList.toggle('hot',counter);$('bLook').textContent=G.look?'🙈 패 덮기':'👁 내 패 보기';$('bLook').disabled=G.turn!=0||G.over||G.fall;$('nick').textContent='👤 '+P.nick;$('oppName').textContent='상대 · '+oppName();$('gold').textContent='💰 '+P.gold}
+function slapCost(){return(G&&G.aiHover!=-1&&!G.aiFall&&(G.turn==1||ONL.on))?20:35}
 function render(){sortHand();layout();hud()}
 function place(w,c){const ms=G.floor.filter(x=>x.m==c.m).sort((a,b)=>V[b.t]-V[a.t]);
  if(ms.length){const t=ms[0];G.floor.splice(G.floor.indexOf(t),1);G.cap[w].push(c,t);{const fp=t.tg?t.tg.p:t.mesh.position;c.at=[fp.x+.1,.07,fp.z+.12];t.at=[fp.x,.05,fp.z];c.until=t.until=performance.now()+800;setTimeout(render,830)}if(w==0)G.gauge=Math.min(100,G.gauge+5);return true}G.floor.push(c);return false}
@@ -183,7 +184,7 @@ function aiPlay(){if(G.over)return;const h=G.hand[1];let best=-1,bv=-1;
  if(best<0||bv<0)best=h.reduce((b,c,i)=>V[c.t]<V[h[b].t]?i:b,0);play(1,best)}
 /* 입력 */
 const RC=new THREE.Raycaster(),mv=new THREE.Vector2();
-function pick(e){if(MOB&&G&&G.hand[0].length&&e.clientY>innerHeight*.34){let best=null,bd=1e9;for(const c of G.hand[0]){if(c.id==G.lockId)continue;const p=c.mesh.position.clone();p.project(cam);if(p.z>1)continue;const x=(p.x*.5+.5)*innerWidth,y=(-p.y*.5+.5)*innerHeight,d=Math.hypot(e.clientX-x,(e.clientY-y)*.65);if(d<bd){bd=d;best=c}}if(best&&bd<Math.max(52,innerWidth*.18))return best}mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);RC.setFromCamera(mv,cam);const h=RC.intersectObjects(G.hand[0].map(c=>c.mesh));return h.length?G.hand[0].find(c=>c.mesh==h[0].object):null}
+function pick(e){if(MOB&&G&&G.hand[0].length){let best=null,bd=1e9;for(const c of G.hand[0]){if(c.id==G.lockId)continue;const p=c.mesh.position.clone();p.project(cam);if(p.z>1)continue;const x=(p.x*.5+.5)*innerWidth,y=(-p.y*.5+.5)*innerHeight;if(y<innerHeight*.28||y>innerHeight*.82)continue;const d=Math.hypot(e.clientX-x,(e.clientY-y)*.55);if(d<bd){bd=d;best=c}}if(best&&bd<Math.max(64,innerWidth*.2))return best}mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);RC.setFromCamera(mv,cam);const h=RC.intersectObjects(G.hand[0].map(c=>c.mesh));return h.length?G.hand[0].find(c=>c.mesh==h[0].object):null}
 R.domElement.addEventListener('pointermove',e=>{if(!G||G.turn!=0||G.over||G.fall)return;const c=pick(e),id=c?c.id:-1;if(id!=G.hover){G.hover=id;layout()}});
 R.domElement.addEventListener('pointerdown',e=>{if(!G||G.turn!=0||G.over||G.fall)return;const c=pick(e);if(G.slapping)return;if(!c){G.hover=-1;layout();return}if(c.id==G.lockId)return;if(e.pointerType=='touch'&&G.hover!=c.id){G.hover=c.id;layout();return}play(0,G.hand[0].indexOf(c))});
 /* AI 공격 */
@@ -199,12 +200,22 @@ function atk(k){if(G.turn!=0||G.over||G.fall)return;if(G.look)k='slap';const sla
 $('bPeek').onclick=()=>{if(G.gauge<25)return;G.gauge-=25;hud();$('bPeek').disabled=$('bSlap').disabled=true;log('몸을 기울이는 중… (1초)');
  setTimeout(()=>{if(Math.random()<.4){G.gauge=Math.max(0,G.gauge-20);say('😠 이놈이 어딜 봐!');log('들켰다! 반칙: 게이지 -20')}
   else{const c=[...G.hand[1]].sort(()=>Math.random()-.5).slice(0,2);c.forEach(x=>G.peek.add(x.id));log(`성공! 상대 패 ${c.map(x=>x.m+'월').join(', ')} 확인`);setTimeout(()=>{G.peek.clear();render()},2500)}render()},1000)};
-let raf,pos=0,dir=1;
-$('bSlap').onclick=()=>{if(G.gauge<40)return;G.gauge-=40;$('ovSlap').classList.add('on');pos=0;dir=1;const f=()=>{pos+=dir*1.6;if(pos>=100||pos<=0)dir*=-1;$('mk').style.left=`calc(${pos}% - 3px)`;raf=requestAnimationFrame(f)};f()};
-$('bHit').onclick=()=>{cancelAnimationFrame(raf);$('ovSlap').classList.remove('on');
- if(pos>=40&&pos<=65){if(Math.random()<.3){say('✊ 어림없지!');log('상대가 움켜쥐어 막았다! 손 저림 1턴');G.stun=2}
-  else{const c=G.hand[1][Math.random()*G.hand[1].length|0];G.rev.add(c.id);say('😵 앗! 내 패가!');log(`탁! 상대의 ${c.m}월 패가 떨어져 공개됨`)}}
- else{G.stun=2;log('빗나갔다! 손 저림: 다음 턴 방해 불가');say('🤣 어이쿠, 손 아프겠네~')}render()};
+let raf,pos=0,dir=1,slapAim=false,slapTarget=-1;
+function openSlap(){const cost=slapCost();if(!G||G.gauge<cost||G.slapping||$('ovSlap').classList.contains('on'))return false;slapAim=!!(G.aiHover!=-1&&!G.aiFall&&(G.turn==1||!ONL.on&&G.turn==1));slapTarget=slapAim?G.aiHover:-1;G.gauge-=cost;hud();if(ONL.on){const aim=slapAim;slapAim=false;slapTarget=-1;ONL.pend=true;setTimeout(()=>ONL.pend=false,3200);send({t:'slap'});log(aim?'상대 패를 노린다!':'멀리서 탁! 하고 친다');return true}
+ $('slapT').textContent=slapAim?'⚡ 상대가 고르는 순간!':'✋ 타이밍을 맞춰라';$('slapH').textContent=slapAim?'완벽하면 상대 패 와장창 · 성공이면 한 장 공개':'노란=완벽(좋은 패 공개) · 초록=성공';$('ovSlap').classList.add('on');pos=0;dir=1;const spd=slapAim?2.2:1.75;cancelAnimationFrame(raf);const f=()=>{if(!$('ovSlap').classList.contains('on'))return;pos+=dir*spd;if(pos>=100||pos<=0)dir*=-1;$('mk').style.left=`calc(${pos}% - 3px)`;raf=requestAnimationFrame(f)};f();return true}
+function gradeSlap(){if(pos>=46&&pos<=58)return 2;if(pos>=34&&pos<=70)return 1;return 0}
+function applySlap(grade){const counter=slapAim,tid=slapTarget;slapAim=false;slapTarget=-1;
+ if(grade<=0){G.stun=2;G.gauge=Math.max(0,G.gauge-8);log('빗나갔다! 손 저림 + 게이지 -8');say('🤣 어이쿠, 손 아프겠네~');buzz();return}
+ if(counter&&G&&!G.aiFall){const hc=G.hand[1].find(c=>c.id==tid)||G.hand[1].find(c=>c.id==G.aiHover);
+  if(grade>=2){handSlap(hc?hc.mesh.position.x:0,()=>{say('😵 으악! 내 패!');log('완벽 타이밍! 상대 패가 전부 바닥에 떨어졌다');if(tid!=-1)G.rev.add(tid);G.aiFall=true;G.gauge=Math.min(100,G.gauge+18);G.hand[1].forEach((c,i)=>{c.fp=null;c.bt=performance.now()+i*55});render();setTimeout(()=>{G.aiFall=false;G.hand[1].forEach(c=>{c.fp=null;c.bt=null});render()},3000)},true);return}
+  handSlap(hc?hc.mesh.position.x:0,()=>{if(tid!=-1)G.rev.add(tid);const extras=[...G.hand[1]].filter(c=>c.id!=tid).sort(()=>Math.random()-.5).slice(0,1);extras.forEach(c=>G.rev.add(c.id));say('😵 앗!');log('타이밍 성공! 상대 패가 드러났다');G.gauge=Math.min(100,G.gauge+8);render()},true);return}
+ if(Math.random()<(grade>=2?0.12:0.32)){say('✊ 어림없지!');log('상대가 움켜쥐어 막았다! 손 저림 1턴');G.stun=2;return}
+ const pool=[...G.hand[1]].sort((a,b)=>V[b.t]-V[a.t]);const n=grade>=2?Math.min(2,pool.length):1;const picks=pool.slice(0,n);picks.forEach(c=>G.rev.add(c.id));
+ if(grade>=2){G.gauge=Math.min(100,G.gauge+10);say('😵 내 패가!');log('완벽! 상대의 '+picks.map(c=>c.m+'월').join(', ')+' 공개 + 게이지 +10')}
+ else{say('😵 앗!');log('탁! 상대의 '+picks[0].m+'월 패가 떨어져 공개됨')}
+}
+$('bSlap').onclick=()=>{openSlap()};
+$('bHit').onclick=()=>{cancelAnimationFrame(raf);$('ovSlap').classList.remove('on');applySlap(gradeSlap());render()};
 $('bLook').onclick=()=>{if(G.turn!=0||G.over||G.fall)return;G.look=!G.look;render();if(G.look){log('패를 확인 중… 이때 상대가 치면 막을 수 없습니다!');setTimeout(()=>{if(G.look&&G.turn==0&&!G.over&&!G.fall&&Math.random()<.5)atk('slap')},1200+Math.random()*2500)}};
 $('bGo').onclick=()=>{$('ovGS').classList.remove('on');G.go[0]++;say('😨 고라고…?');next(0)};
 $('bStop').onclick=()=>{$('ovGS').classList.remove('on');end(0)};
@@ -260,17 +271,9 @@ function slapStep(t){
 function aiPlay(){if(G.over)return;const h=G.hand[1];let best=-1,bv=-1;
  h.forEach((c,i)=>{const m=G.floor.filter(x=>x.m==c.m);const v=m.length?Math.max(...m.map(x=>V[x.t]))+V[c.t]:-1;if(v>bv){bv=v;best=i}});
  if(best<0||bv<0)best=h.reduce((b,c,i)=>V[c.t]<V[h[b].t]?i:b,0);
- G.aiHover=h[best].id;render();say('🤔 이걸 낼까… 저걸 낼까…');log('상대가 패를 고르는 중! 지금 "패 치기"를 노려보세요.');
- const go=()=>{if(G.over)return;if(G.aiFall||G.slapping||$('ovSlap').classList.contains('on')){setTimeout(go,400);return}const i=G.hand[1].findIndex(c=>c.id==G.aiHover);G.aiHover=-1;play(1,i<0?0:i)};setTimeout(go,2600)}
-$('bHit').onclick=()=>{cancelAnimationFrame(raf);$('ovSlap').classList.remove('on');
- if(pos>=40&&pos<=65){
-  if(G.turn==1&&G.aiHover!=-1&&!G.aiFall&&!G.slapping){const hc=G.hand[1].find(c=>c.id==G.aiHover);
-   handSlap(hc?hc.mesh.position.x:0,()=>{say('😵 으악! 내 패!');log('탁! 상대가 패를 고르던 순간을 쳤다! 상대 패가 전부 바닥에 떨어졌다');if(G.aiHover!=-1)G.rev.add(G.aiHover);G.aiFall=true;G.hand[1].forEach((c,i)=>{c.fp=null;c.bt=performance.now()+i*60});render();setTimeout(()=>{G.aiFall=false;G.hand[1].forEach(c=>{c.fp=null;c.bt=null});render()},2800)},true)}
-  else if(Math.random()<.3){say('✊ 어림없지!');log('상대가 움켜쥐어 막았다! 손 저림 1턴');G.stun=2}
-  else{const c=G.hand[1][Math.random()*G.hand[1].length|0];G.rev.add(c.id);say('😵 앗! 내 패가!');log(`탁! 상대의 ${c.m}월 패가 떨어져 공개됨`)}}
- else{G.stun=2;log('빗나갔다! 손 저림: 다음 턴 방해 불가');say('🤣 어이쿠, 손 아프겠네~')}render()};
-const _ng2=newGame;newGame=function(){_ng2();G.aiHover=-1;G.aiFall=false;render();log('내 패 위에 마우스를 올려 고르세요(오래 고민하면 상대 손이 탁!). 상대가 패를 고를 때 "패 치기"로 갚아주세요.')};
-$('bSlap').onclick=()=>{if(G.gauge<40||G.slapping)return;G.gauge-=40;pos=50;$('bHit').onclick()};
+ G.aiHover=h[best].id;render();say('🤔 이걸 낼까… 저걸 낼까…');log('상대가 패를 고르는 중! ⚡ 지금 패 치기로 노려보세요');hud();
+ const wait=3400+Math.random()*900;const go=()=>{if(G.over)return;if(G.aiFall||G.slapping||$('ovSlap').classList.contains('on')){setTimeout(go,350);return}const i=G.hand[1].findIndex(c=>c.id==G.aiHover);G.aiHover=-1;hud();play(1,i<0?0:i)};setTimeout(go,wait)}
+const _ng2=newGame;newGame=function(){_ng2();G.aiHover=-1;G.aiFall=false;render();log('패를 터치해 고르고 다시 눌러 내세요. 상대가 고를 때 ⚡패 치기 타이밍을 노리세요!')};
 let AC;function snd(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type='square';o.frequency.setValueAtTime(240,n);o.frequency.exponentialRampToValueAtTime(60,n+.09);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+.12);o.connect(g);g.connect(AC.destination);o.start();o.stop(n+.13)}catch(e){}}
 function pop(m){snd();const v=m.position.clone().project(cam),d=document.createElement('div');d.textContent='챱!';d.style.cssText=`position:fixed;left:${(v.x*.5+.5)*innerWidth}px;top:${(-v.y*.5+.5)*innerHeight}px;transform:translate(-50%,-50%) scale(.5);font:900 34px system-ui;color:#fff;text-shadow:0 2px 0 #a3222b,0 0 10px #000;z-index:4;pointer-events:none;transition:transform .45s,opacity .45s`;document.body.append(d);requestAnimationFrame(()=>{d.style.transform='translate(-50%,-90%) scale(1.2) rotate(-6deg)';d.style.opacity=0});setTimeout(()=>d.remove(),500)}
 /* ===== 효과음 ===== */
@@ -301,8 +304,8 @@ function newGame(){const d=mkDeck(),a=d.splice(0,10),b=d.splice(0,10),f=d.splice
 function aiPlay(){if(ONL.on){say('⏳ 상대 차례입니다');drainQ();return}if(G.over)return;const h=G.hand[1];let best=-1,bv=-1;
  h.forEach((c,i)=>{const m=G.floor.filter(x=>x.m==c.m);const v=m.length?Math.max(...m.map(x=>V[x.t]))+V[c.t]:-1;if(v>bv){bv=v;best=i}});
  if(best<0||bv<0)best=h.reduce((b,c,i)=>V[c.t]<V[h[b].t]?i:b,0);
- G.aiHover=h[best].id;render();say('🤔 이걸 낼까… 저걸 낼까…');log('상대가 패를 고르는 중! 지금 "패 치기"를 노려보세요.');
- const go=()=>{if(G.over)return;if(G.aiFall||G.slapping){setTimeout(go,400);return}const i=G.hand[1].findIndex(c=>c.id==G.aiHover);G.aiHover=-1;play(1,i<0?0:i)};setTimeout(go,2600)}
+ G.aiHover=h[best].id;render();say('🤔 이걸 낼까… 저걸 낼까…');log('상대가 패를 고르는 중! ⚡ 지금 패 치기로 노려보세요');hud();
+ const wait=3600+Math.random()*1000;const go=()=>{if(G.over)return;if(G.aiFall||G.slapping||$('ovSlap').classList.contains('on')){setTimeout(go,350);return}const i=G.hand[1].findIndex(c=>c.id==G.aiHover);G.aiHover=-1;hud();play(1,i<0?0:i)};setTimeout(go,wait)}
 function finish(w){render();const s=score(G.cap[w]);
  if(s>=TH&&s>G.last[w]){G.last[w]=s;if(w==0){$('gsT').textContent=`${s}점! 고 할까요?`;$('ovGS').classList.add('on');return}
   if(ONL.on){say('🤔 상대가 고/스톱을 고민 중…');ONL.waitGS=true;if(ONL.gsQ){const q=ONL.gsQ;ONL.gsQ=null;applyGS(q)}return}
@@ -341,7 +344,7 @@ function onMsg(m){if(m.isMe)return;const o=m.data;if(!o||typeof o!='object')retu
   else if(o.k=='block'){say('✊ 어림없지!');log('상대가 움켜쥐어 막았다! 손 저림 1턴');G.stun=2;render()}
   else if(o.k=='lock')handSlap(0,()=>{if(Number.isInteger(o.id))G.rev.add(o.id);log('탁! 상대 패 한 장이 떨어져 공개됨');say('😵 앗!');render()},true);
   else log('상대가 반응할 수 없는 상태였다');break}}
-$('bSlap').onclick=()=>{if(G.gauge<40||G.slapping)return;G.gauge-=40;if(ONL.on){ONL.pend=true;setTimeout(()=>ONL.pend=false,3000);send({t:'slap'});hud();return}pos=50;$('bHit').onclick()};
+$('bSlap').onclick=()=>openSlap();
 const _pk=$('bPeek').onclick;$('bPeek').onclick=function(){_pk();send({t:'peek'})};
 $('bAgain').onclick=()=>{$('ovEnd').classList.remove('on');if(!ONL.on){newGame();return}if(ONL.host){ONL.order=null;ONL.round++;newGame();send({t:'start',order:ONL.lastOrder,r:ONL.round,nick:P.nick})}else say('방장이 다음 판을 시작하길 기다리는 중…')};
 const _bs=$('bStart').onclick;$('bStart').onclick=()=>{A();ONL.on=false;_bs()};
