@@ -56,15 +56,15 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;back
 .capBoard.me{bottom:150px}
 .capGroup{position:relative;height:36px;min-width:18px}
 .capGroup img{position:absolute;top:0;width:22px;height:34px;object-fit:cover;border-radius:3px;box-shadow:0 1px 2px #000a;background:#111}
-.handHud{display:none;position:fixed;z-index:4;left:0;right:0;bottom:50px;height:104px;justify-content:center;align-items:flex-end;padding:0 4px;pointer-events:none}
+.handHud{display:none;position:fixed;z-index:7;left:0;right:0;bottom:52px;height:110px;justify-content:center;align-items:flex-end;padding:0 4px;pointer-events:none}
 .handHud.on{display:flex}
-.handHud button{pointer-events:auto;border:0;padding:0;margin:0 -5px;width:52px;height:82px;border-radius:8px;background:transparent;box-shadow:0 4px 10px #0008;overflow:hidden;position:relative;transition:transform .14s ease,margin .14s ease;flex:0 0 auto}
+.handHud button{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:0;padding:0;margin:0 -5px;width:52px;height:82px;border-radius:8px;background:transparent;box-shadow:0 4px 10px #0008;overflow:hidden;position:relative;transition:transform .14s ease,margin .14s ease;flex:0 0 auto}
 .handHud button img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .handHud button.hit{box-shadow:0 0 0 2px #3fbf6a,0 4px 10px #0008}
 .handHud button.hov{transform:translateY(-22px) scale(1.12);z-index:2;margin:0 -3px}
 .handHud button.pk{transform:translateY(-38px) scale(1.2);z-index:3;margin:0 0;box-shadow:0 0 0 2px #ffcc4d,0 8px 16px #000a}
 .handHud button.lk{opacity:.45;transform:translateY(8px) scale(.92)}
-@media (max-width:540px){.capBoard.me{bottom:140px}.handHud{bottom:46px;height:98px}.handHud button{width:48px;height:76px;margin:0 -4px}.pop{bottom:160px;right:6px}}
+@media (max-width:540px){.capBoard.me{bottom:156px}.handHud{bottom:58px;height:112px}.handHud button{width:52px;height:84px;margin:0 -2px}.pop{bottom:172px;right:6px}}
 .ov{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:9;padding:16px}.ov.on{display:flex}
 .box{background:#16110d;border:2px solid var(--acc);border-radius:16px;padding:18px;text-align:center;max-width:340px;width:100%}.box h2{margin:0 0 8px}
 .pickRow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
@@ -247,18 +247,24 @@ function paintCaps(){const order=t=>t==='g'?0:t==='y'?1:t==='d'?2:3;
    return g}));
  };
  fill('capMe',G.cap[0]);fill('capOpp',G.cap[1]);placeOppCaps()}
-function paintHand(){const box=$('handHud');if(!box)return;const show=!!(MOB&&G&&!G.over);box.classList.toggle('on',show);if(!show){box.replaceChildren();return}
- box.replaceChildren(...G.hand[0].map(c=>{
-  const b=document.createElement('button');b.type='button';b.dataset.id=c.id;
-  if(c.id==G.lockId)b.classList.add('lk');
-  else{if(canEat(c))b.classList.add('hit');if(c.id==G.hover)b.classList.add('hov');if(c.id==G.pick)b.classList.add('pk')}
-  const img=document.createElement('img');img.src=IMG[c.id];img.alt=c.m+'월';b.append(img);
-  b.onpointerenter=()=>{if(G.turn!=0||G.fall||G.slapping||c.id==G.lockId)return;if(G.hover!=c.id){G.hover=c.id;paintHand()}};
-  b.onpointerleave=()=>{if(G.hover==c.id&&G.pick!=c.id){G.hover=-1;paintHand()}};
-  b.onclick=e=>{e.stopPropagation();if(!G||G.turn!=0||G.over||G.opening||G.fall||G.slapping)return;if(c.id==G.lockId)return;
-   if(G.pick==c.id){play(0,G.hand[0].indexOf(c));return}
-   G.pick=c.id;G.hover=c.id;paintHand();log((canEat(c)?'낼 수 있는 패 · ':'')+c.m+'월 들어올림. 한 번 더 누르면 냄')};
-  return b}));
+function handCls(c){if(c.id==G.lockId)return'lk';let s='';if(canEat(c))s+=' hit';if(c.id==G.hover)s+=' hov';if(c.id==G.pick)s+=' pk';return s.trim()}
+function bindHandBtn(b,c){
+ b.onpointerdown=e=>{e.stopPropagation();if(e.pointerType!=='mouse')e.preventDefault()};
+ b.onpointerup=e=>{e.preventDefault();e.stopPropagation();if(!G||G.turn!=0||G.over||G.opening||G.fall||G.slapping)return;if(c.id==G.lockId)return;
+  const i=G.hand[0].findIndex(x=>x.id==c.id);if(i<0)return;
+  if(G.pick==c.id){play(0,i);return}
+  G.pick=c.id;G.hover=c.id;paintHand()};
+ b.onclick=e=>{e.preventDefault();e.stopPropagation()};
+}
+function paintHand(){const box=$('handHud');if(!box)return;const show=!!(MOB&&G&&!G.over);box.classList.toggle('on',show);if(!show){box.replaceChildren();box.dataset.ids='';return}
+ const ids=G.hand[0].map(c=>c.id).join(',');
+ if(box.dataset.ids===ids&&box.childElementCount===G.hand[0].length){
+  [...box.children].forEach((b,i)=>{const c=G.hand[0][i];if(!c)return;b.className=handCls(c);b.dataset.id=c.id;bindHandBtn(b,c)});
+  return}
+ box.dataset.ids=ids;box.replaceChildren(...G.hand[0].map(c=>{
+  const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.className=handCls(c);
+  const img=document.createElement('img');img.src=IMG[c.id];img.alt=c.m+'월';img.draggable=false;b.append(img);
+  bindHandBtn(b,c);return b}));
 }
 function hud(){const a=score(G.cap[0]),b=score(G.cap[1]);$('sc').textContent=`나 ${a} : ${b} 상대`;$('g').style.width=G.gauge+'%';$('gtxt').textContent=`게이지 ${G.gauge}`+(G.stun?'·저림':'');
  const counter=!!(G.aiHover!=-1&&!G.aiFall&&(G.turn==1||ONL.on)),cost=slapCost();
@@ -325,8 +331,8 @@ const RC=new THREE.Raycaster(),mv=new THREE.Vector2();
 function pick(e){if(MOB&&G&&G.hand[0].length){let best=null,bd=1e9;for(const c of G.hand[0]){if(c.id==G.lockId)continue;const p=c.mesh.position.clone();p.project(cam);if(p.z>1)continue;const x=(p.x*.5+.5)*innerWidth,y=(-p.y*.5+.5)*innerHeight;if(y<innerHeight*.48||y>innerHeight*.88)continue;const d=Math.hypot(e.clientX-x,(e.clientY-y)*.5);if(d<bd){bd=d;best=c}}if(best&&bd<Math.max(72,innerWidth*.22))return best}mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);RC.setFromCamera(mv,cam);const h=RC.intersectObjects(G.hand[0].map(c=>c.mesh));return h.length?G.hand[0].find(c=>c.mesh==h[0].object):null}
 R.domElement.addEventListener('pointermove',e=>{if(MOB||!G||G.turn!=0||G.over||G.fall||G.slapping)return;const c=pick(e),id=c?c.id:-1;if(id!=G.hover){G.hover=id;layout()}});
 R.domElement.addEventListener('pointerdown',e=>{if(!G||G.turn!=0||G.over||G.opening||G.fall||G.slapping)return;
- if(MOB){const was=G.pick!=-1;G.hover=-1;G.pick=-1;paintHand();if(was){log('패를 내려놓음 · 패 치기 위험 해제');if(ONL.on){ONL.lp=-1;send({t:'hover',id:-1})}}return}
- const c=pick(e);if(!c){const was=G.pick!=-1;G.hover=-1;G.pick=-1;layout();if(was){log('패를 내려놓음 · 패 치기 위험 해제');if(ONL.on){ONL.lp=-1;send({t:'hover',id:-1})}}return}if(c.id==G.lockId)return;if(G.pick==c.id){play(0,G.hand[0].indexOf(c));return}G.pick=c.id;G.hover=c.id;layout();log((canEat(c)?'낼 수 있는 패 · ':'')+c.m+'월 들어올림. 한 번 더 누르면 냅니다 · 이때 맞으면 와장창!')});
+ if(MOB){if(G.pick!=-1&&e.clientY<innerHeight*.52){G.hover=-1;G.pick=-1;paintHand();if(ONL.on){ONL.lp=-1;send({t:'hover',id:-1})}}return}
+ const c=pick(e);if(!c){const was=G.pick!=-1;G.hover=-1;G.pick=-1;layout();if(was){if(ONL.on){ONL.lp=-1;send({t:'hover',id:-1})}}return}if(c.id==G.lockId)return;if(G.pick==c.id){play(0,G.hand[0].indexOf(c));return}G.pick=c.id;G.hover=c.id;layout()});
 function handX(id){const i=G.hand[0].findIndex(c=>c.id==id);if(i<0)return 0;return (i-(G.hand[0].length-1)/2)*.55}
 /* AI 공격 */
 let defT=null;
