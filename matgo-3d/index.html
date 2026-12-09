@@ -7,7 +7,8 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 .top,.bot{position:fixed;left:0;right:0;max-width:560px;margin:0 auto;padding:8px;z-index:2;pointer-events:none}
-.top{top:0;padding-top:calc(8px + env(safe-area-inset-top,0px))}.bot{bottom:0;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#000a 40%)}
+.top{top:0;padding-top:calc(8px + env(safe-area-inset-top,0px))}.bot{bottom:0;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#0008 55%)}
+@media (max-width:540px){.bot{max-width:100%;padding-left:6px;padding-right:6px}.emos{grid-template-columns:repeat(6,1fr)}.emos button{font-size:10px;padding:5px 1px}.chat{margin-top:2px}.ctrl{margin-top:4px}.ctrl button{font-size:12px;padding:8px 3px}#log{min-height:18px;font-size:11px}}
 .bar{display:flex;justify-content:space-between;gap:6px;font-size:13px}
 .pill{background:#000a;border-radius:99px;padding:3px 10px}
 .plate{margin:8px auto 0;width:max-content;max-width:92%;background:#1a120cf2;color:#ffe7a3;border:2px solid #ffcc4d;border-radius:999px;padding:7px 16px;font-size:18px;font-weight:800;text-align:center;box-shadow:0 4px 14px #000c}
@@ -65,7 +66,7 @@ const TL=new THREE.TextureLoader(),ltx=u=>{const t=TL.load(u);t.encoding=THREE.s
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.outputEncoding=THREE.sRGBEncoding;document.body.prepend(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x050403);S.fog=new THREE.Fog(0x050403,20,46);
 const cam=new THREE.PerspectiveCamera(45,1,.1,120);const LOOK=new THREE.Vector3(0,0,.8);let MOB=false;
-function fit(){const w=innerWidth,h=innerHeight,a=w/h;MOB=h>w*1.05||w<540;R.setSize(w,h);cam.aspect=a;cam.fov=MOB?36:45;let lookZ;if(MOB){cam.position.set(0,8.1,10.8);lookZ=.35}else{const d=Math.max(14,Math.min(28,5.2/(.414*a)));cam.position.set(0,d*.84,d*.56+1.5);lookZ=.8}LOOK.set(0,0,lookZ);cam.lookAt(LOOK);cam.updateProjectionMatrix();if(G)layout()}
+function fit(){const w=innerWidth,h=innerHeight,a=w/h;MOB=h>w*1.05||w<540;R.setSize(w,h);cam.aspect=a;cam.fov=MOB?40:45;let lookZ;if(MOB){cam.position.set(0,10.2,12.4);lookZ=-.6}else{const d=Math.max(14,Math.min(28,5.2/(.414*a)));cam.position.set(0,d*.84,d*.56+1.5);lookZ=.8}LOOK.set(0,0,lookZ);cam.lookAt(LOOK);cam.updateProjectionMatrix();if(G)layout()}
 addEventListener('resize',fit);
 S.add(new THREE.AmbientLight(0x6a5a50,.3));const sun=new THREE.DirectionalLight(0xffb870,.35);sun.position.set(-5,14,6);sun.castShadow=false;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10});S.add(sun);
 const lamp=new THREE.SpotLight(0xffd9a0,2.1,60,.78,.6,1);lamp.position.set(0,12,1);lamp.target.position.set(0,0,0);S.add(lamp.target);lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);S.add(lamp);
@@ -113,26 +114,33 @@ function mkDeck(){const d=[];let id=0;for(let m=1;m<=12;m++)TY[m].forEach(t=>{d.
  for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
 /* ===== 배치 ===== */
 function layout(){const set=(c,p,r,s=1)=>{c.tg={p:new THREE.Vector3(...p),r,s}};
- G.deck.forEach((c,k)=>set(c,[-4.1,.03+k*.013,0],[0,0,PI]));
- const Rw=Math.max(1,Math.ceil(G.floor.length/8));
- G.floor.forEach((c,i)=>{const r=i/8|0,cnt=Math.min(8,G.floor.length-r*8);set(c,[(i%8-(cnt-1)/2)*.8+.3,.04,(r-(Rw-1)/2)*1.2],[0,((c.id*37)%11-5)*.02,0])});
+ G.deck.forEach((c,k)=>set(c,[-4.2,.03+k*.013,-.2],[0,0,PI]));
+ const Rw=Math.max(1,Math.ceil(G.floor.length/Math.max(1,MOB?6:8))),cols=MOB?6:8;
+ G.floor.forEach((c,i)=>{const r=i/cols|0,cnt=Math.min(cols,G.floor.length-r*cols),gap=MOB?.92:.8;set(c,[(i%cols-(cnt-1)/2)*gap,.05,(r-(Rw-1)/2)*(MOB?1.35:1.2)-.15],[MOB?.55:0,((c.id*37)%11-5)*.02,0],MOB?1.18:1)});
  const GX=[-4.2,-3,-1.2,1],GS=[.2,.19,.2,.13],ix={g:0,y:1,d:2,p:3,pp:3};
- G.cap.forEach((a,w)=>{const n=[0,0,0,0];a.forEach(c=>{const g=ix[c.t],k=n[g]++;c.until>performance.now()?set(c,c.at,[0,0,0]):set(c,[GX[g]+k*GS[g],.04+k*.008,w?-3.2:3.2],[0,0,0],.55)})});
- const h0=G.hand[0],n0=h0.length,gap0=MOB?Math.min(.48,2.55/Math.max(1,n0-1)):.58,sc0=MOB?1.62:1,zH=MOB?2.4:4.8,yH=MOB?1.12:.9;
+ G.cap.forEach((a,w)=>{const n=[0,0,0,0];a.forEach(c=>{const g=ix[c.t],k=n[g]++;c.until>performance.now()?set(c,c.at,[0,0,0]):set(c,[GX[g]+k*GS[g],.04+k*.008,w?-3.4:3.4],[0,0,0],.55)})});
+ const h0=G.hand[0],n0=h0.length,mid=(n0-1)/2,sc0=MOB?1.45:1;
  h0.forEach((c,i)=>{
   if(G.fall){const q=c.fp||(c.fp=[(Math.random()-.5)*7,4+Math.random()*2.6,Math.random()*6.28]);set(c,[q[0],.04+i*.004,q[1]],[0,q[2],0],sc0);return}
-  const hit=canEat(c),hv=(c.id==G.hover&&c.id!=G.lockId)?0.3:0,lk=c.id==G.lockId,mid=(n0-1)/2;
-  let rx=MOB?1.08:0.85;if(lk)rx=MOB?1.15:1.3;else if(c.id==G.hover)rx=MOB?0.42:0.5;
-  const lift=(hit&&MOB)?0.12:0,y=lk?0.35:yH+lift+hv*0.9+i*0.003+(G.hover!=-1?0.04:0),z=lk?2.2:zH-hv*0.55;
-  let sc=sc0;if(hv)sc=sc0*1.14;else if(hit&&MOB)sc=sc0*1.06;
-  set(c,[(i-mid)*gap0,y,z],[rx,MOB?(i-mid)*0.02:0,0],sc)});
- const h1=G.hand[1],n1=h1.length,gap1=MOB?0.4:0.46,sc1=MOB?1.2:1;h1.forEach((c,i)=>{const x=(i-(n1-1)/2)*gap1;if(G.aiFall){const q=c.fp||(c.fp=[(Math.random()-.5)*7,-4.3-Math.random()*2.4,Math.random()*6.28]);set(c,[q[0],.04+i*.004,q[1]],[0,q[2],0],sc1);return}const hv=c.id==G.aiHover;if(G.peek.has(c.id))set(c,[x,.8,-5.2],[.9,0,0],sc1);else if(G.rev.has(c.id)&&!hv)set(c,[x,.8,-4.6],[.9,0,0],sc1);else set(c,[x,.85+(hv?0.45:0),-5.35+(hv?0.7:0)],[hv?0.45:0.85,0,PI],hv?sc1*1.15:sc1)})}
+  const hit=canEat(c),lk=c.id==G.lockId,hov=c.id==G.hover&&!lk,pk=c.id==G.pick&&!lk,t=(i-mid)/Math.max(1,mid||1);
+  if(MOB){
+   const ang=t*0.55,R=4.0,x=Math.sin(ang)*R,zBase=3.35-(1-Math.cos(ang))*0.9;
+   let y=.16,z=zBase,rx=1.18,ry=0,rz=ang,sc=sc0*(hit?1.05:1);
+   if(hov&&!pk){y=1.15;z=zBase-.7;rx=.32;rz=ang*.3;sc=sc0*1.34}
+   if(pk){y=2.05;z=zBase-1.35;rx=.12;rz=ang*.12;sc=sc0*1.5}
+   if(lk){y=.06;z=zBase+.25;rx=1.32;sc=sc0*.9}
+   set(c,[x,y+i*.002,z],[rx,ry,rz],sc);
+  }else{
+   const gap=.58,hv=hov?.3:0;let rx=pk?.28:(hov?.5:.85);if(lk)rx=1.3;
+   set(c,[(i-mid)*gap,lk?.25:(pk?1.7:.9)+hv*.9+i*.003,lk?4.5:(pk?3.7:4.8)-hv],[rx,0,0],pk?1.12:(hov?1.06:1));
+  }});
+ const h1=G.hand[1],n1=h1.length,gap1=MOB?0.38:0.46,sc1=MOB?1.1:1;h1.forEach((c,i)=>{const x=(i-(n1-1)/2)*gap1;if(G.aiFall){const q=c.fp||(c.fp=[(Math.random()-.5)*7,-4.3-Math.random()*2.4,Math.random()*6.28]);set(c,[q[0],.04+i*.004,q[1]],[0,q[2],0],sc1);return}const hv=c.id==G.aiHover;if(G.peek.has(c.id))set(c,[x,.8,-5.3],[.9,0,0],sc1);else if(G.rev.has(c.id)&&!hv)set(c,[x,.8,-4.7],[.9,0,0],sc1);else set(c,[x,.75+(hv?0.4:0),-5.5+(hv?0.65:0)],[hv?0.45:0.85,0,PI],hv?sc1*1.15:sc1)})}
 let T0=0;
 function anim(t){requestAnimationFrame(anim);const k=.15;
  if(G){for(const c of [...G.deck,...G.floor,...G.hand[0],...G.hand[1],...G.cap[0],...G.cap[1]]){const m=c.mesh,g=c.tg;if(!g)continue;m.position.y-=c.po||0;m.position.lerp(g.p,(G.fall&&G.hand[0].includes(c)||G.aiFall&&G.hand[1].includes(c))?.22:k);c.po=0;if(c.sl!=null){const u=t-c.sl;let off=0;if(u<0)off=0;else if(u<200)off=2.2*Math.sin(u/200*1.5708);else if(u<300){const q=(u-200)/100;off=2.2*(1-q*q)}else{const w2=u-300;if(!c.hit){c.hit=true;pop(m)}off=.18*Math.exp(-w2/120)*Math.abs(Math.sin(w2/45));if(w2>600)c.sl=null}c.po=off;m.position.y+=off}if((G.fall||G.aiFall)&&c.bt!=null){const u=t-c.bt;if(u>0)m.position.y+=1.1*Math.exp(-u/350)*Math.abs(Math.sin(u/110))}m.rotation.x+=(g.r[0]-m.rotation.x)*k;m.rotation.y+=(g.r[1]-m.rotation.y)*k;m.rotation.z+=(g.r[2]-m.rotation.z)*k;const s=m.scale.x+(g.s-m.scale.x)*k;m.scale.set(s,s,s);
   if(G.shake&&G.hand[0].includes(c))m.position.x+=Math.sin(t*.06+c.id)*.04;
   if(c.id==G.lockId)m.position.x+=Math.sin(t*.05)*.03;
-  const hit=G.hand[0].includes(c)&&canEat(c);m.material[2].emissive&&m.material[2].emissive.setHex(G.rev.has(c.id)?0x554400:hit?0x1f6b3a:0)}}
+ const hit=G.hand[0].includes(c)&&canEat(c),pk=G.hand[0].includes(c)&&c.id==G.pick;m.material[2].emissive&&m.material[2].emissive.setHex(G.rev.has(c.id)?0x554400:pk?0x665010:hit?0x1f6b3a:0)}}
  tauntPose(t);slapStep(t);R.render(S,cam)}
 /* ===== 게임 로직 ===== */
 function canEat(c){return!!G&&c.id!=G.lockId&&G.floor.some(x=>x.m==c.m)}
@@ -148,7 +156,7 @@ let lastSay='',chatBack=0;
 function say(t){lastSay=t||'';clearTimeout(chatBack);paintBub(lastSay?oppName():'',lastSay,false)}
 function showOpp(text,big){paintBub(oppName(),text,big);clearTimeout(chatBack);chatBack=setTimeout(()=>paintBub(lastSay?oppName():'',lastSay,false),4000)}
 function log(t){$('log').textContent=t}
-function newGame(){const d=mkDeck();G={deck:d,hand:[d.splice(0,10),d.splice(0,10)],floor:d.splice(0,8),cap:[[],[]],last:[0,0],go:[0,0],gauge:30,stun:0,slow:0,turn:0,rev:new Set(),peek:new Set(),lockId:-1,hover:-1,shake:false,over:false,st:0,look:false,fall:false};
+function newGame(){const d=mkDeck();G={deck:d,hand:[d.splice(0,10),d.splice(0,10)],floor:d.splice(0,8),cap:[[],[]],last:[0,0],go:[0,0],gauge:30,stun:0,slow:0,turn:0,rev:new Set(),peek:new Set(),lockId:-1,hover:-1,pick:-1,shake:false,over:false,st:0,look:false,fall:false};
  say('😏 한판 붙어볼까?');log('내 패는 덮여 있습니다. "내 패 보기"로 확인하세요. 단, 보는 동안엔 방어할 수 없어요!');startTurn(0)}
 function hud(){const a=score(G.cap[0]),b=score(G.cap[1]);$('sc').textContent=`나 ${a} : ${b} 상대`;$('g').style.width=G.gauge+'%';$('gtxt').textContent=`수작 게이지 ${G.gauge}/100`+(G.stun?' · 손 저림':'');
  const counter=!!(G.aiHover!=-1&&!G.aiFall&&(G.turn==1||ONL.on)),cost=slapCost();
@@ -158,7 +166,7 @@ function render(){sortHand();layout();hud()}
 function place(w,c){const ms=G.floor.filter(x=>x.m==c.m).sort((a,b)=>V[b.t]-V[a.t]);
  if(ms.length){const t=ms[0];G.floor.splice(G.floor.indexOf(t),1);G.cap[w].push(c,t);{const fp=t.tg?t.tg.p:t.mesh.position;c.at=[fp.x+.1,.07,fp.z+.12];t.at=[fp.x,.05,fp.z];c.until=t.until=performance.now()+800;setTimeout(render,830)}if(w==0)G.gauge=Math.min(100,G.gauge+5);return true}G.floor.push(c);return false}
 function play(w,i){const c=G.hand[w].splice(i,1)[0];if(w==0)G.look=false;c.sl=performance.now();c.hit=false;G.rev.delete(c.id);G.peek.delete(c.id);const a=place(w,c);render();
- G.lockId=-1;G.hover=-1;G.shake=false;G.st=0;clearInterval(tmr);
+ G.lockId=-1;G.hover=-1;G.pick=-1;G.shake=false;G.st=0;clearInterval(tmr);
  setTimeout(()=>{if(G.over)return;const d=G.deck.pop();let b=false;if(d){d.sl=performance.now();d.hit=false;b=place(w,d)}log(`${w?'상대':'나'}: ${c.m}월 ${a?'먹음':'바닥에 둠'}${d?` / 더미 ${d.m}월 ${b?'먹음':'깔림'}`:''}`);finish(w)},650)}
 function finish(w){render();const s=score(G.cap[w]);
  if(s>=TH&&s>G.last[w]){G.last[w]=s;if(w==0){$('gsT').textContent=`${s}점! 고 할까요?`;$('ovGS').classList.add('on');return}
@@ -184,9 +192,9 @@ function aiPlay(){if(G.over)return;const h=G.hand[1];let best=-1,bv=-1;
  if(best<0||bv<0)best=h.reduce((b,c,i)=>V[c.t]<V[h[b].t]?i:b,0);play(1,best)}
 /* 입력 */
 const RC=new THREE.Raycaster(),mv=new THREE.Vector2();
-function pick(e){if(MOB&&G&&G.hand[0].length){let best=null,bd=1e9;for(const c of G.hand[0]){if(c.id==G.lockId)continue;const p=c.mesh.position.clone();p.project(cam);if(p.z>1)continue;const x=(p.x*.5+.5)*innerWidth,y=(-p.y*.5+.5)*innerHeight;if(y<innerHeight*.28||y>innerHeight*.82)continue;const d=Math.hypot(e.clientX-x,(e.clientY-y)*.55);if(d<bd){bd=d;best=c}}if(best&&bd<Math.max(64,innerWidth*.2))return best}mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);RC.setFromCamera(mv,cam);const h=RC.intersectObjects(G.hand[0].map(c=>c.mesh));return h.length?G.hand[0].find(c=>c.mesh==h[0].object):null}
-R.domElement.addEventListener('pointermove',e=>{if(!G||G.turn!=0||G.over||G.fall)return;const c=pick(e),id=c?c.id:-1;if(id!=G.hover){G.hover=id;layout()}});
-R.domElement.addEventListener('pointerdown',e=>{if(!G||G.turn!=0||G.over||G.fall)return;const c=pick(e);if(G.slapping)return;if(!c){G.hover=-1;layout();return}if(c.id==G.lockId)return;if(e.pointerType=='touch'&&G.hover!=c.id){G.hover=c.id;layout();return}play(0,G.hand[0].indexOf(c))});
+function pick(e){if(MOB&&G&&G.hand[0].length){let best=null,bd=1e9;for(const c of G.hand[0]){if(c.id==G.lockId)continue;const p=c.mesh.position.clone();p.project(cam);if(p.z>1)continue;const x=(p.x*.5+.5)*innerWidth,y=(-p.y*.5+.5)*innerHeight;if(y<innerHeight*.36||y>innerHeight*.9)continue;const d=Math.hypot(e.clientX-x,(e.clientY-y)*.5);if(d<bd){bd=d;best=c}}if(best&&bd<Math.max(72,innerWidth*.22))return best}mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);RC.setFromCamera(mv,cam);const h=RC.intersectObjects(G.hand[0].map(c=>c.mesh));return h.length?G.hand[0].find(c=>c.mesh==h[0].object):null}
+R.domElement.addEventListener('pointermove',e=>{if(!G||G.turn!=0||G.over||G.fall||G.slapping)return;const c=pick(e),id=c?c.id:-1;if(id!=G.hover){G.hover=id;layout()}});
+R.domElement.addEventListener('pointerdown',e=>{if(!G||G.turn!=0||G.over||G.fall)return;const c=pick(e);if(G.slapping)return;if(!c){G.hover=-1;G.pick=-1;layout();return}if(c.id==G.lockId)return;if(G.pick==c.id){play(0,G.hand[0].indexOf(c));return}G.pick=c.id;G.hover=c.id;layout();log((canEat(c)?'낼 수 있는 패 · ':'')+c.m+'월 들어올림. 한 번 더 누르면 냅니다')});
 /* AI 공격 */
 let defT=null;
 function atk(k){if(G.turn!=0||G.over||G.fall)return;if(G.look)k='slap';const slap=k=='slap';
@@ -251,8 +259,8 @@ function atk(k){if(G.turn!=0||G.over||G.fall||G.slapping)return;G.lastAtk=Date.n
  $('bDef').onclick=()=>{clearTimeout(defT);$('ovAlert').classList.remove('on');G.gauge=Math.min(100,G.gauge+15);say('😤 칫, 막았네.');log('방어 성공! 게이지 +15');hud()};
  defT=setTimeout(()=>{$('ovAlert').classList.remove('on');if(slap){const c=G.hand[0].filter(x=>x.id!=G.lockId),v=c[Math.random()*c.length|0];handSlap(v.mesh.position.x,()=>{G.lockId=v.id;log(`탁! ${v.m}월 패를 떨어트렸다! 이번 턴엔 낼 수 없음`);say('🤭 히히 탁!');render()})}else{log('패를 들켰다…');say('🤫 오호, 좋은 패가 있구먼.');render()}},slap?900:1300)}
 $('bLook').style.display='none';
-$('ovStart').querySelector('.box>div').innerHTML='친선전 · 상대: 고수 할배<br>5점 이상 나면 고/스톱<br><b>패를 고르려고 올리는 순간이 위험!</b><br>상대 손이 내 패를 탁 칠 수 있어요<br>(터치: 한 번 탭=고르기, 두 번 탭=내기)';
-const _ng=newGame;newGame=function(){_ng();G.hover=-1;log('패 위에 마우스를 올려 고르세요. 오래 고민하면 상대 손이 탁!')};
+$('ovStart').querySelector('.box>div').innerHTML='친선전 · 상대: 고수 할배<br>5점 이상 나면 고/스톱<br><b>패는 부채꼴로 내려둔 채</b> 손가락을 올리면 커지고,<br>누르면 들어올린 뒤 한 번 더 누르면 냅니다<br>상대가 고르는 순간 ⚡패 치기!';
+const _ng=newGame;newGame=function(){_ng();G.hover=-1;G.pick=-1;log('패는 부채꼴로 내려둔 상태. 손가락 올리면 크게 보이고, 누르면 들어올린 뒤 한 번 더 내면 됩니다.')};
 /* ===== 상대 패 들고 고르기 + 내가 상대 패 치기 ===== */
 const ARM2=ARM.clone(),HD2=HD.clone();HD2.visible=ARM2.visible=false;S.add(HD2,ARM2);
 const SHD2=new THREE.Vector3(2.5,2.6,10),REST2=new THREE.Vector3(2.2,2.4,8.4);
@@ -273,7 +281,7 @@ function aiPlay(){if(G.over)return;const h=G.hand[1];let best=-1,bv=-1;
  if(best<0||bv<0)best=h.reduce((b,c,i)=>V[c.t]<V[h[b].t]?i:b,0);
  G.aiHover=h[best].id;render();say('🤔 이걸 낼까… 저걸 낼까…');log('상대가 패를 고르는 중! ⚡ 지금 패 치기로 노려보세요');hud();
  const wait=3400+Math.random()*900;const go=()=>{if(G.over)return;if(G.aiFall||G.slapping||$('ovSlap').classList.contains('on')){setTimeout(go,350);return}const i=G.hand[1].findIndex(c=>c.id==G.aiHover);G.aiHover=-1;hud();play(1,i<0?0:i)};setTimeout(go,wait)}
-const _ng2=newGame;newGame=function(){_ng2();G.aiHover=-1;G.aiFall=false;render();log('패를 터치해 고르고 다시 눌러 내세요. 상대가 고를 때 ⚡패 치기 타이밍을 노리세요!')};
+const _ng2=newGame;newGame=function(){_ng2();G.aiHover=-1;G.aiFall=false;G.pick=-1;render();log('패에 손 올리면 잘 보이고, 누르면 들어올림 → 한 번 더 누르면 냄. 상대 고를 때 ⚡패 치기!')};
 let AC;function snd(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type='square';o.frequency.setValueAtTime(240,n);o.frequency.exponentialRampToValueAtTime(60,n+.09);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+.12);o.connect(g);g.connect(AC.destination);o.start();o.stop(n+.13)}catch(e){}}
 function pop(m){snd();const v=m.position.clone().project(cam),d=document.createElement('div');d.textContent='챱!';d.style.cssText=`position:fixed;left:${(v.x*.5+.5)*innerWidth}px;top:${(-v.y*.5+.5)*innerHeight}px;transform:translate(-50%,-50%) scale(.5);font:900 34px system-ui;color:#fff;text-shadow:0 2px 0 #a3222b,0 0 10px #000;z-index:4;pointer-events:none;transition:transform .45s,opacity .45s`;document.body.append(d);requestAnimationFrame(()=>{d.style.transform='translate(-50%,-90%) scale(1.2) rotate(-6deg)';d.style.opacity=0});setTimeout(()=>d.remove(),500)}
 /* ===== 효과음 ===== */
@@ -299,7 +307,7 @@ let ONL={on:false,host:false,n:0,seen:new Set(),round:0,seenR:0,order:null,pq:[]
 function mkDeck(){const all=[];let id=0;for(let m=1;m<=12;m++)TY[m].forEach(t=>{all.push({id,m,t,dan:t=='d'?([1,2,3].includes(m)?'h':[6,9,10].includes(m)?'b':[4,5,7].includes(m)?'c':''):'',mesh:M[id]});id++});
  let o=ONL.order;if(!o){o=all.map(c=>c.id);for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}ONL.lastOrder=o}return o.map(i=>all[i])}
 function newGame(){const d=mkDeck(),a=d.splice(0,10),b=d.splice(0,10),f=d.splice(0,8),g=ONL.on&&!ONL.host;
- G={deck:d,hand:g?[b,a]:[a,b],floor:f,cap:[[],[]],last:[0,0],go:[0,0],gauge:30,stun:0,slow:0,turn:g?1:0,rev:new Set(),peek:new Set(),lockId:-1,hover:-1,shake:false,over:false,st:0,look:false,fall:false,aiHover:-1,aiFall:false};
+ G={deck:d,hand:g?[b,a]:[a,b],floor:f,cap:[[],[]],last:[0,0],go:[0,0],gauge:30,stun:0,slow:0,turn:g?1:0,rev:new Set(),peek:new Set(),lockId:-1,hover:-1,pick:-1,shake:false,over:false,st:0,look:false,fall:false,aiHover:-1,aiFall:false};
  ONL.pq=[];ONL.waitGS=false;ONL.gsQ=null;say(ONL.on?'🎴 온라인 대전 시작!':'😏 한판 붙어볼까?');deal();startTurn(G.turn)}
 function aiPlay(){if(ONL.on){say('⏳ 상대 차례입니다');drainQ();return}if(G.over)return;const h=G.hand[1];let best=-1,bv=-1;
  h.forEach((c,i)=>{const m=G.floor.filter(x=>x.m==c.m);const v=m.length?Math.max(...m.map(x=>V[x.t]))+V[c.t]:-1;if(v>bv){bv=v;best=i}});
