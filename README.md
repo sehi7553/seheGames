@@ -4,5 +4,6 @@
 
 - `index.html` : 앱 모음 홈 (앱 추가는 `APPS` 배열에 한 줄)
 - `deathnote/` : 데스노트
+- `sehi/` : 세히 키우기
 
 GitHub Pages: Settings → Pages → Branch `main` / root

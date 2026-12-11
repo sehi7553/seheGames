@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>세히 키우기</title>
+<meta name="claude:search" content="세히라는 3D 캐릭터를 100번의 손길로 키우는 육성 게임입니다. 밥, 씻기기, 책, 운동, 노래, 놀이, 타이르기로 지능, 체력, 감성, 인성, 사회성, 끈기, 매력, 호기심을 키웁니다. 너무 때리면 불량배가 되고, 너무 오냐오냐하면 응석이 건방으로 굳어 금수저나 갑질 사장이 됩니다. 한 번 고쳐도 다시 오냐오냐하면 건방이 되살아납니다. 건방진 세히는 말을 안 듣고 능력도 잘 안 늡니다. 24가지 엔딩으로 장래가 정해집니다. 말랑한 클레이 인형 같은 파스텔 3D 느낌입니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f2f4f6;--card:#fff;--ink:#191f28;--sub:#8b95a1;--line:#e5e8eb;--paper:#fff;--track:#e5e8eb;--blue:#3182f6;--soft:#f2f4f6;--danger:#f04452}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101013;--card:#1c1c1e;--ink:#f2f4f6;--sub:#b0b8c1;--line:#2c2c35;--paper:#1c1c1e;--track:#2c2c35;--blue:#3182f6;--soft:#2c2c35;--danger:#f04452}}
+:root[data-theme="dark"]{--bg:#101013;--card:#1c1c1e;--ink:#f2f4f6;--sub:#b0b8c1;--line:#2c2c35;--paper:#1c1c1e;--track:#2c2c35;--blue:#3182f6;--soft:#2c2c35;--danger:#f04452}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic",sans-serif;font-size:15px;line-height:1.45;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
+main{width:100%;max-width:440px;padding:20px 20px 32px}
+.top{margin:0 0 12px}
+h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-0.04em}
+.gauge{margin:0 0 12px}
+.gauge .nm{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600;color:var(--sub);margin-bottom:8px}
+.gauge .nm em{font-style:normal;color:var(--ink);font-weight:700}
+.gauge i{display:block;height:8px;border-radius:99px;background:var(--track);overflow:hidden}
+.gauge b{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .35s}
+.stage{background:linear-gradient(#d7eef0 0 62%, #e7d3b0 62% 100%);border-radius:24px;position:relative;overflow:hidden}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stage{background:linear-gradient(#24383b 0 62%, #3c342a 62% 100%)}}
+:root[data-theme="dark"] .stage{background:linear-gradient(#24383b 0 62%, #3c342a 62% 100%)}
+#bubble{position:absolute;z-index:4;left:50%;top:11%;transform:translateX(-50%);margin:0;max-width:min(280px,84%);padding:8px 14px;background:var(--card);color:var(--ink);border-radius:18px;font-size:14px;font-weight:700;line-height:1.35;text-align:center;letter-spacing:-0.03em;pointer-events:none;opacity:0;box-shadow:0 8px 24px rgba(25,31,40,.14)}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--card);border-bottom:0}
+#bubble.pop{animation:floatSay 2.6s ease forwards}
+@keyframes floatSay{0%{opacity:0;transform:translateX(-50%) translateY(10px)}12%{opacity:1;transform:translateX(-50%) translateY(0)}32%{transform:translateX(-50%) translateY(-7px)}52%{transform:translateX(-50%) translateY(0)}70%{transform:translateX(-50%) translateY(-4px)}80%{opacity:1;transform:translateX(-50%) translateY(-2px)}100%{opacity:0;transform:translateX(-50%) translateY(-24px)}}
+#cv{display:block;width:100%;height:300px;touch-action:pan-y;cursor:grab}
+.shake main{animation:sh .25s}
+@keyframes sh{0%,100%{transform:translate(0)}25%{transform:translate(-5px,3px)}75%{transform:translate(5px,-3px)}}
+.fx{position:absolute;font-size:28px;pointer-events:none;animation:fly .7s forwards;z-index:3}
+@keyframes fly{to{transform:translateY(-50px);opacity:0}}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-top:12px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:0}
+.abilities{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:0}
+.sec{font-size:13px;font-weight:600;margin:0 0 10px;color:var(--sub)}
+.bar{font-size:13px;color:var(--sub)}
+.bar .nm{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.bar span{color:var(--sub);font-weight:600}
+.bar em{font-style:normal;font-weight:700;color:var(--ink)}
+.bar i{display:block;height:6px;border-radius:99px;background:var(--track);margin-top:6px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .3s}
+.b-ego b{background:var(--danger)}
+.b-spoil b{background:#6b7684}
+.hearts{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.fold{background:var(--card);border-radius:20px;margin-top:12px}
+.fold summary{list-style:none;cursor:pointer}
+.fold summary::-webkit-details-marker{display:none}
+.fold .sum{display:flex;align-items:center;gap:8px;padding:16px;font-weight:600;font-size:16px;letter-spacing:-0.03em}
+.fold .chev{width:7px;height:7px;margin-left:auto;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg) translateY(-2px);flex:none}
+.fold[open] .chev{transform:rotate(-135deg) translateY(-1px)}
+.fold summary em{font-style:normal;font-weight:500;font-size:13px;color:var(--sub)}
+.fold.warm summary em,.fold.hot summary em{color:var(--danger)}
+.fold .pad{padding:0 16px 16px}
+.tabs{display:flex;gap:4px;margin:12px 0 0;padding:4px;background:#e5e8eb;border-radius:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs{background:#2c2c35}}
+:root[data-theme="dark"] .tabs{background:#2c2c35}
+.tabs button{flex:1;border:0;background:transparent;color:var(--sub);border-radius:10px;padding:10px 4px;font:inherit;font-weight:600;cursor:pointer;letter-spacing:-0.02em}
+.tabs button.on{color:var(--ink);background:var(--card)}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0 0}
+.row button{border:0;background:var(--card);color:var(--ink);border-radius:14px;padding:14px 4px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;letter-spacing:-0.03em}
+.row button.on{background:var(--blue);color:#fff}
+.panel{display:none;padding:0}
+.panel.on{display:block}
+.sheet{background:var(--card);border-radius:20px;padding:16px;margin-top:12px;display:flex;flex-direction:column;gap:12px}
+.sheet .row{margin:0}
+.sheet .row button{background:var(--soft)}
+.sheet .row button.on{background:var(--blue);color:#fff}
+.sheet .go{margin:0}
+.sheet .go.ghost{background:var(--soft)}
+label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;font-size:15px;font-weight:600;color:var(--ink)}
+.field{display:flex;flex-direction:column;align-items:stretch;gap:8px;font-size:13px;font-weight:600;color:var(--sub)}
+.swatches{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+input[type=text],textarea{width:100%;border:0;border-radius:12px;padding:12px 14px;font:inherit;background:var(--soft);color:var(--ink)}
+input[type=color]{-webkit-appearance:none;appearance:none;width:100%;height:44px;padding:0;border:0;border-radius:12px;background:none;cursor:pointer;overflow:hidden}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch,input[type=color]::-moz-color-swatch{border:0;border-radius:12px}
+textarea{height:90px}
+.small{font-size:13px;color:var(--sub);margin:6px 0;line-height:1.5}
+.endcard{margin-top:16px;background:var(--card);border-radius:20px;padding:20px 18px;text-align:left}
+.endcard h2{margin:6px 0;font-size:20px;letter-spacing:-0.04em}
+.endcard p{margin:8px 0;font-size:15px;line-height:1.55;color:#4e5968}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .endcard p{color:var(--sub)}}
+:root[data-theme="dark"] .endcard p{color:var(--sub)}
+.endcard[hidden]{display:none}
+.event{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+.event[hidden]{display:none}
+.event-card{width:min(440px,100%);background:var(--paper);border-radius:24px 24px 0 0;padding:22px 20px 28px}
+.event h2{margin:6px 0 8px;font-size:20px;text-align:left;letter-spacing:-0.04em}
+.event p{margin:0 0 12px;font-size:15px;line-height:1.5;text-align:left;color:#4e5968}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .event p{color:var(--sub)}}
+:root[data-theme="dark"] .event p{color:var(--sub)}
+.event .go{width:100%;background:var(--soft);color:var(--ink);border:0}
+#namepop{z-index:40}
+#namepop h2{margin:0}
+#namepop .field{margin-top:16px}
+#namepop .go{background:var(--blue);color:#fff;margin-top:16px}
+.event .go:first-child{background:var(--blue);color:#fff}
+.go{width:100%;margin-top:8px;border:0;border-radius:14px;padding:15px;background:var(--blue);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:-0.03em}
+.go.ghost{background:var(--card);color:var(--ink);margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1 id="title">세히 키우기</h1></div>
+<div class="gauge" id="prog"><div class="nm"><span>장래</span><em>0/100</em></div><i><b style="width:0%"></b></i></div>
+<div class="stage" id="stage"><canvas id="cv"></canvas><p id="bubble"></p></div>
+<div class="event" id="namepop" hidden>
+  <div class="event-card" role="dialog" aria-modal="true" aria-labelledby="namepop-title">
+    <h2 id="namepop-title">이름을 지어 주세요</h2>
+    <label class="field"><span>이름</span><input type="text" id="name-ask" maxlength="10" placeholder="세히" autocomplete="off" enterkeyhint="done"></label>
+    <button class="go" id="name-ok" type="button">이 이름으로 시작</button>
+  </div>
+</div>
+<div class="event" id="event" hidden>
+  <div class="event-card" role="dialog" aria-modal="true">
+    <div id="ev-emoji" style="font-size:28px"></div>
+    <h2 id="ev-title"></h2>
+    <p id="ev-text"></p>
+    <div id="ev-choices"></div>
+  </div>
+</div>
+<div class="endcard" id="end" hidden></div>
+<div class="card bars" id="bars"></div>
+<div class="tabs">
+  <button data-t="care" class="on">돌보기</button>
+  <button data-t="hit">손보기</button>
+  <button data-t="look">꾸미기</button>
+</div>
+<section class="panel" id="p-hit">
+  <div class="row" id="tools"></div>
+  <div class="sheet">
+    <label><span>진동</span><input type="checkbox" id="vib" checked></label>
+    <label><span>화면 흔들림</span><input type="checkbox" id="shk" checked></label>
+  </div>
+</section>
+<section class="panel on" id="p-care">
+  <div class="row" id="cares"></div>
+</section>
+<section class="panel" id="p-look">
+  <div class="sheet">
+    <label class="field"><span>이름</span><input type="text" id="name" maxlength="10"></label>
+    <div class="swatches">
+      <label class="field"><span>피부</span><input type="color" id="skin"></label>
+      <label class="field"><span>머리</span><input type="color" id="hair"></label>
+      <label class="field"><span>옷</span><input type="color" id="cloth"></label>
+    </div>
+    <div class="row" id="styles"></div>
+    <button class="go ghost" id="rand">랜덤으로 바꾸기</button>
+  </div>
+</section>
+<details class="fold" id="fold-mind">
+  <summary><span class="sum"><span>마음</span><em id="mind-sum"></em><i class="chev"></i></span></summary>
+  <div class="pad" id="mind"></div>
+</details>
+<details class="fold" id="fold-stats">
+  <summary><span class="sum"><span>능력</span><i class="chev"></i></span></summary>
+  <div class="pad abilities" id="stats"></div>
+</details>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const TOOLS=[
+ {id:'hand',n:'맨손',e:'✋',d:1,l:['아얏!','왜 때려~','살살 해줘']},
+ {id:'mallet',n:'망치',e:'🔨',d:2,l:['쾅! 으악','머리 울려…','별이 보여']},
+ {id:'pan',n:'프라이팬',e:'🍳',d:2,l:['땡~ 소리 났어','지글지글 아파','내 얼굴 납작해']},
+ {id:'bat',n:'방망이',e:'🏏',d:3,l:['홈런이다!','날아가는 줄…','너무해!']},
+ {id:'whip',n:'채찍',e:'〰️',d:3,l:['악, 따가!','살갗이 얼얼해','그거 치워']},
+ {id:'tissue',n:'휴지',e:'🧻',d:1,l:['던지지 마','그게 뭐야','간지럽기만 해']}
+];
+const CARES=[
+ {id:'pat',n:'쓰다듬기',e:'🫶',l:['헤헤 좋아','기분 좋다','더 해줘']},
+ {id:'feed',n:'밥 주기',e:'🍚',l:['냠냠','맛있어!','배불러']},
+ {id:'wash',n:'씻기기',e:'🫧',l:['뽀득뽀득','개운하다','거품 났다']},
+ {id:'heal',n:'치료하기',e:'🩹',l:['멍이 사라졌어','고마워','이제 괜찮아']},
+ {id:'study',n:'책 읽어주기',e:'📚',l:['오~ 그렇구나','더 읽어줘','똑똑해지는 기분']},
+ {id:'play',n:'같이 놀기',e:'🎈',l:['와아 신난다!','한 번 더!','술래잡기 하자']},
+ {id:'teach',n:'타이르기',e:'💬',l:['…알겠어요','미안해요','다음엔 안 그럴게']},
+ {id:'exercise',n:'운동시키기',e:'🏃',l:['헉헉 힘들어','근육 생겼나?','조금만 더!']},
+ {id:'sing',n:'노래 불러주기',e:'🎵',l:['라라라~','같이 부르자','마음이 말랑해져']}
+];
+const VOICE={
+ cheeky:{
+  pat:['더 쓰다듬어 줘야지','이 정도야?','당연하지, 나니까'],
+  feed:['이거밖에 없어?','더 맛있는 거 없어?','배고프다고 했잖아'],
+  play:['내가 하자는 대로 해','시시한데','한 번으론 부족해'],
+  sing:['음정 그거 맞아?','박수부터 쳐 줘','내가 더 잘하는데'],
+  wash:['나 안 더러워','귀찮게 굴지 마'],
+  study:['그건 알아서 안다고','재미없어'],
+  exercise:['땀 냄새 나잖아','달리기 싫어'],
+  heal:['진작 해 주지','아프다고 했잖아'],
+  teach:['왜 잔소리야','나 건드리지 마','그건 내가 알아'],
+  generic:['흥','내가 해달라고 했잖아','나 원래 이런 사람이야','왜 이래라 저래라야?']
+ },
+ arrogant:{
+  pat:['손이 왜 이렇게 거칠어','더 정성껏 하라고'],
+  feed:['이 밥으로 나를 키우겠다는 거야?','세 스타급은 돼야지'],
+  play:['놀아주는 게 아니라 모시는 거야','수준이 낮아'],
+  sing:['내 테마송으로 해','박자가 나를 못 따라와'],
+  wash:['이런 물로는 못 씻어','나 더러울 리 없거든'],
+  study:['나보고 공부하래?','그건 다른 애들이나 하는 거야'],
+  exercise:['내가 왜 뛰어','체력은 이미 충분해'],
+  heal:['흉 지면 네가 책임져','더 좋은 약 없어?'],
+  teach:['누가 누굴 가르쳐?','그 말투가 나한테 하는 말이야?','잔소리는 사양이야'],
+  generic:['내가 누군 줄 알아?','세상은 나 중심으로 돌아','감히?','그 정도로 되겠어?']
+ },
+ refuse:{
+  study:['하기 싫어. 안 해도 될 것 같은데','책 치워','나보고 읽으래?'],
+  exercise:['달리기 싫어','땀 내기 싫어','오늘 컨디션이 아니야'],
+  wash:['안 씻어. 이 정도면 깨끗해','귀찮아','나중에'],
+  generic:['싫어','안 해','누가 하라고 했어?']
+ },
+ humble:['…내가 좀 심했지','알겠어요. 다시 할게요','…미안해요'],
+ meek:['…네','알겠어요','혼나지 않게 할게요'],
+ defiant:['때린다고 내가 바뀔 줄 알아?','아프기만 하잖아','이런다고 안 굽혀'],
+ tantrum:['심심하잖아!','왜 나 안 챙겨!','배고프다고 몇 번을 말해!','관심 좀 주라고!']
+};
+const ENDS={
+ legend:{e:'👑',t:'모두가 사랑하는 전설의 세히',cloth:'#ffd966',face:'happy',d:'한 번도 맞지 않고, 사랑도 타이름도 빠짐없이 받고 자란 세히. 공부도 놀이도 밥도 챙긴 덕에 어디서든 환영받는 사람이 됐어요. 동네 사람들이 세히 이름으로 축제를 열어요.'},
+ boss:{e:'🕶️',t:'골목의 두목 세히',cloth:'#111111',face:'normal',d:'너무 많이 맞고 큰 세히는 동네에서 가장 무서운 사람이 되었어요. 그래도 밥 먹을 때만큼은 눈이 반짝여요. 지금이라도 다시 키워 볼까요?'},
+ delinquent:{e:'🧢',t:'동네 불량배 세히',cloth:'#3a3a44',face:'normal',d:'자주 혼나며 자란 세히는 삐딱한 눈빛의 불량배가 됐어요. 편의점 앞에서 서성이지만 길고양이에게는 몰래 밥을 줘요.'},
+ wander:{e:'🎒',t:'집 나간 세히',cloth:'#8b7355',face:'sleep',d:'밥도 못 먹고 씻지도 못한 채 자란 세히는 짐을 싸서 길을 떠났어요. 어딘가에서 잘 지내고 있기를 바라요.'},
+ boxer:{e:'🥊',t:'챔피언 복서 세히',cloth:'#d9534f',face:'normal',d:'거칠게 컸지만 그 힘을 링 위에서 쓰는 법을 배웠어요. 경기가 끝나면 늘 상대에게 먼저 악수를 청해요.'},
+ shy:{e:'🎨',t:'소심한 일러스트레이터 세히',cloth:'#b8a9d9',face:'normal',d:'가끔 혼나며 자라 눈치를 많이 보지만, 그 섬세함으로 사람들 마음을 건드리는 그림을 그려요.'},
+ scientist:{e:'🔬',t:'노벨상 후보 과학자 세히',cloth:'#f2f2ff',face:'happy',d:'책 읽는 시간이 많았던 세히는 호기심 대마왕이 됐어요. 연구실에서 밤새는 게 흠이지만 지구를 구할 발명을 준비 중이에요.'},
+ idol:{e:'🎤',t:'국민 예능인 세히',cloth:'#ff8fc7',face:'happy',d:'같이 놀며 큰 세히는 어디서든 분위기 메이커가 됐어요. 무대에 서면 객석이 웃음으로 가득 차요.'},
+ chef:{e:'🧑‍🍳',t:'미슐랭 셰프 세히',cloth:'#ffffff',face:'happy',d:'맛있는 걸 잔뜩 먹고 자란 세히는 이제 남을 먹이는 사람이 됐어요. 세히의 식당은 예약이 3년 치 밀려 있대요.'},
+ doctor:{e:'🩺',t:'다정한 의사 세히',cloth:'#e6f7ff',face:'happy',d:'아픈 곳을 돌봐 주던 기억 덕분에 세히는 누군가의 상처를 먼저 알아보는 의사가 됐어요.'},
+ healer:{e:'🌿',t:'모두의 힐링 담당 세히',cloth:'#c9f0d0',face:'happy',d:'쓰다듬어 주는 손길을 많이 받은 세히는 곁에만 있어도 마음이 편해지는 사람이 됐어요. 상담소 앞에 줄이 길어요.'},
+ designer:{e:'🏠',t:'깔끔왕 인테리어 디자이너 세히',cloth:'#9fd8e8',face:'happy',d:'뽀득뽀득 씻기며 자란 세히는 정리정돈의 달인이 됐어요. 세히가 꾸민 공간은 들어서자마자 숨이 트여요.'},
+ tyrant:{e:'💼',t:'갑질 사장님 세히',cloth:'#2f2f4a',face:'smug',d:'뭐든 다 받아 주던 손길 속에서 건방이 굳어, 자기가 세상의 중심이라고 믿는 사장님이 됐어요. 직원들은 퇴사 카운트다운 중이에요. 가끔 따끔하게 타일러 줬다면 어땠을까요?'},
+ brat:{e:'😎',t:'건방진 금수저 세히',cloth:'#e8b84a',face:'smug',d:'오냐오냐 키웠더니 세히는 내가 누군 줄 알아?가 입버릇이 됐어요. 실력보다 말이 앞서서 친구가 없어요. 다음엔 칭찬과 훈육의 균형을 맞춰 보세요.'},
+ clerk:{e:'📎',t:'퇴근이 소원인 모범 직장인 세히',cloth:'#9aa7b8',face:'normal',d:'타이르고 또 타이르며 키웠더니 세히는 눈치 100단의 모범생이 됐어요. 늘 정시에 출근하지만 속으로는 퇴근만 기다려요. 가끔은 마음껏 놀게 해 주세요.'},
+ athlete:{e:'🏅',t:'올림픽 국가대표 세히',cloth:'#ff9f43',face:'happy',d:'매일 달리며 큰 세히는 튼튼한 몸과 끈기를 얻었어요. 시상대에 서면 가장 먼저 코치님을 떠올리는 사람이 됐어요.'},
+ musician:{e:'🎵',t:'감성 싱어송라이터 세히',cloth:'#c9a0ff',face:'happy',d:'노래를 들으며 자란 세히는 마음을 멜로디로 풀어내는 사람이 됐어요. 세히의 노래를 들으며 우는 사람이 많대요.'},
+ teacher:{e:'🍎',t:'존경받는 선생님 세히',cloth:'#f5d6a0',face:'happy',d:'바르게 타이르는 법을 배우며 자란 세히는 아이들에게 존경받는 선생님이 됐어요. 졸업생들이 해마다 찾아와요.'},
+ prodigy:{e:'🎓',t:'잘난 척하는 수재 세히',cloth:'#d9e4ff',face:'smug',d:'책도 많이 읽혀 머리는 좋은데, 오냐오냐 속에 건방이 같이 자랐어요. 정답을 맞히고는 꼭 그걸 몰라?를 붙여서, 같이 공부할 친구가 없어요.'},
+ diva:{e:'💅',t:'건방진 스타 세히',cloth:'#ffd1ea',face:'smug',d:'노래도 잘하고 눈길도 끄는데, 박수를 밥보다 많이 먹고 자랐어요. 자기가 특별하다는 말만 믿고, 옆에서 챙기던 사람들은 하나둘 떠났어요.'},
+ popular:{e:'🤝',t:'누구나 반기는 친구 세히',cloth:'#ffd0a8',face:'happy',d:'같이 놀고 손을 잡아 주며 자란 세히는, 방에 들어오면 공기가 환해지는 친구예요. 잘난 척보다 맞장구가 먼저인 사람이에요.'},
+ explorer:{e:'🧭',t:'호기심 탐험가 세히',cloth:'#8fd18a',face:'happy',d:'궁금한 건 직접 가 봐야 직성이 풀려요. 책에서 본 길을 발로 확인하고, 돌아오면 주머니마다 돌멩이가 들어 있대요.'},
+ captain:{e:'🚩',t:'포기 모르는 주장 세히',cloth:'#f6e27a',face:'happy',d:'하기 싫은 날에도 한 번만 더 해 본 세히. 누구보다 뛰어나서가 아니라 안 그만둬서, 다들 세히 옆에 서고 싶어 해요.'},
+ actor:{e:'🌟',t:'사랑받는 배우 세히',cloth:'#ffe08a',face:'happy',d:'무대 위 빛은 받되, 박수에 건방으로는 안 굳었어요. 커튼콜에서 제일 먼저 상대의 이름을 불러요.'}
+};
+const STYLES=['단발','양갈래','짧은머리','민머리','똥머리','옆머리'];
+const KEY='sehi-v2';
+const blankStats=()=>({intel:0,fit:0,art:0,manner:0,social:0,grit:0,charm:0,wonder:0});
+const blankCnt=()=>({pat:0,feed:0,wash:0,heal:0,study:0,play:0,teach:0,exercise:0,sing:0,hit:0});
+let S={name:'',cnt:blankCnt(),st:blankStats(),spoil:0,ego:0,egoPeak:0,ending:null,skin:'#ffd9bd',hair:'#4a3426',cloth:'#6fcbb4',style:0,lines:[],hunger:70,clean:70,mood:70,fat:0,bruise:0,tool:'hand',vib:true,shk:true};
+try{
+ const raw=localStorage.getItem(KEY)||localStorage.getItem('sehi-v1');
+ if(raw)Object.assign(S,JSON.parse(raw));
+}catch(e){}
+S.cnt=Object.assign(blankCnt(),S.cnt||{});
+S.st=Object.assign(blankStats(),S.st||{});
+if(typeof S.ego!=='number'){S.ego=Math.min(100,(S.spoil||0)*0.75)}
+if(typeof S.egoPeak!=='number')S.egoPeak=S.ego;
+S.spoil=S.spoil||0;
+if(S.tool==='rope')S.tool='whip';
+if(S.style>5)S.style=0;
+if(typeof S.fat!=='number'){
+ const c=S.cnt||{};
+ const surplus=Math.max(0,(c.feed||0)-(c.exercise||0)*1.3-(c.play||0)*0.35);
+ S.fat=Math.max(0,Math.min(100,surplus*3.2));
+}
+const $=id=>document.getElementById(id);
+function sayBubble(text){
+ const b=$('bubble');
+ b.textContent=text;
+ b.classList.remove('pop');
+ void b.offsetWidth;
+ b.classList.add('pop');
+}
+const clamp=v=>Math.max(0,Math.min(100,v));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
+let softened=S.ego<28&&S.egoPeak>=32;
+
+/* ---------- 3D ---------- */
+const cv=$('cv');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(30,1,0.1,50);
+cam.position.set(0,1.9,9.2);cam.lookAt(0,1.55,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0xb7e6d8,0.95));
+const sun=new THREE.DirectionalLight(0xffffff,0.85);
+sun.position.set(3,6,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-3;sun.shadow.camera.right=3;sun.shadow.camera.top=4;sun.shadow.camera.bottom=-1;sun.shadow.radius=6;
+scene.add(sun);
+const rim=new THREE.DirectionalLight(0xbff5e6,0.5);rim.position.set(-4,3,-4);scene.add(rim);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.ShadowMaterial({opacity:0.22}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.6,metalness:0});
+const mSkin=M(S.skin),mHair=M(S.hair),mCloth=M(S.cloth),mPants=M('#4b5d7a'),mDark=M('#2b2b2b'),mMouth=M('#c0504d');
+mHair.side=THREE.DoubleSide;
+const mCheek=new THREE.MeshStandardMaterial({color:'#ff9e9e',roughness:1,transparent:true,opacity:0.45});
+const mBruise=new THREE.MeshStandardMaterial({color:'#8a5aa8',roughness:1,transparent:true,opacity:0.6});
+const mGold=new THREE.MeshStandardMaterial({color:'#f0c14a',roughness:0.38,metalness:0.28});
+const sph=(r,m,sx=1,sy=1,sz=1)=>{const x=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),m);x.scale.set(sx,sy,sz);return x};
+const cyl=(r,h,m)=>new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),m);
+
+const chr=new THREE.Group();scene.add(chr);
+const torso=sph(0.62,mCloth,1,1.15,0.85);torso.position.y=1.15;chr.add(torso);
+const belly=sph(0.48,mCloth);belly.visible=false;chr.add(belly);
+const neck=cyl(0.14,0.3,mSkin);neck.position.y=1.82;chr.add(neck);
+const head=new THREE.Group();head.position.y=2.45;chr.add(head);
+head.add(sph(0.82,mSkin,1,0.95,0.92));
+const chin=sph(0.26,mSkin);chin.visible=false;chin.position.set(0,-0.58,0.32);head.add(chin);
+function limb(x,len,mat,endMat,r){
+ const g=new THREE.Group();g.position.set(x,0,0);
+ const c=cyl(r,len,mat);c.position.y=-len/2;g.add(c);
+ g.add(sph(r,mat));
+ const e=sph(r*1.15,endMat);e.position.y=-len;g.add(e);
+ return g;
+}
+const armL=limb(-0.72,0.75,mCloth,mSkin,0.17);armL.position.y=1.55;
+const armR=limb(0.72,0.75,mCloth,mSkin,0.17);armR.position.y=1.55;
+chr.add(armL,armR);
+const legL=limb(-0.27,0.9,mPants,mDark,0.2);legL.position.y=0.9;
+const legR=limb(0.27,0.9,mPants,mDark,0.2);legR.position.y=0.9;
+chr.add(legL,legR);
+
+const eyeL=sph(0.09,mDark,1,1.2,0.6),eyeR=sph(0.09,mDark,1,1.2,0.6);
+eyeL.position.set(-0.3,0.02,0.74);eyeR.position.set(0.3,0.02,0.74);head.add(eyeL,eyeR);
+const chL=sph(0.15,mCheek,1,0.7,0.3),chR=sph(0.15,mCheek,1,0.7,0.3);
+chL.position.set(-0.48,-0.2,0.64);chR.position.set(0.48,-0.2,0.64);
+chL.rotation.y=-0.6;chR.rotation.y=0.6;head.add(chL,chR);
+const smile=new THREE.Mesh(new THREE.TorusGeometry(0.13,0.03,10,20,Math.PI),mMouth);
+smile.rotation.z=Math.PI;smile.position.set(0,-0.2,0.8);head.add(smile);
+const oMouth=sph(0.09,mMouth,1,1.25,0.5);oMouth.position.set(0,-0.28,0.8);head.add(oMouth);
+const bru=[[-0.5,-0.3,0.6],[0.45,0.45,0.62],[0.52,-0.32,0.58]].map(p=>{const b=sph(0.12,mBruise,1,0.8,0.3);b.position.set(...p);b.lookAt(p[0]*2,p[1]*2,3);head.add(b);return b});
+const dirt=[[-0.2,0.5,0.7],[0.3,0.3,0.74]].map(p=>{const d=sph(0.06,M('#8a7a5a'),1,1,0.4);d.position.set(...p);head.add(d);return d});
+
+const crown=new THREE.Group();
+head.add(crown);
+const band=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.045,8,18),mGold);
+band.rotation.x=Math.PI/2;crown.add(band);
+for(let i=0;i<5;i++){
+ const spike=new THREE.Mesh(new THREE.ConeGeometry(0.075,0.3,8),mGold);
+ const a=(i/5)*Math.PI*2;
+ spike.position.set(Math.sin(a)*0.3,0.16,Math.cos(a)*0.3);
+ crown.add(spike);
+}
+const jewel=sph(0.055,M('#e25b86'));jewel.position.set(0,0.02,0.34);crown.add(jewel);
+
+let hairGroup=new THREE.Group();head.add(hairGroup);
+function buildHair(){
+ head.remove(hairGroup);hairGroup=new THREE.Group();head.add(hairGroup);
+ if(S.style===3)return;
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(0.88,32,24,0,Math.PI*2,0,S.style===2?1.4:1.55),mHair);
+ cap.rotation.x=-0.22;hairGroup.add(cap);
+ if(S.style===0){const b=sph(0.9,mHair,1.02,1.0,0.7);b.position.set(0,-0.1,-0.3);hairGroup.add(b)}
+ if(S.style===1){const a=sph(0.3,mHair),b=sph(0.3,mHair);a.position.set(-0.8,0.2,-0.05);b.position.set(0.8,0.2,-0.05);hairGroup.add(a,b)}
+ if(S.style===4){const bun=sph(0.4,mHair);bun.position.set(0,0.82,-0.04);hairGroup.add(bun)}
+ if(S.style===5){
+  const a=sph(0.42,mHair,0.85,1.15,0.72);a.position.set(-0.72,0.02,0.18);
+  const b=sph(0.26,mHair,0.9,1.1,0.7);b.position.set(-0.58,-0.38,0.28);
+  hairGroup.add(a,b);
+ }
+}
+function updateCrown(){
+ crown.visible=S.ego>=32;
+ crown.scale.setScalar(S.ego>=64?1.12:0.98);
+ crown.position.set(0,S.style===3?0.62:S.style===4?1.28:0.84,0.06);
+}
+function applyColors(){
+ mSkin.color.set(S.skin);mHair.color.set(S.hair);mCloth.color.set(S.ending?ENDS[S.ending].cloth:S.cloth);
+}
+let face='normal',faceT=0;
+function bodyShape(t){
+ const f=Math.max(0,Math.min(100,S.fat||0))/100;
+ const pulse=t?1+Math.sin(t*2.2)*0.045*f:1;
+ torso.scale.set(1+f*1.2,1.15-f*0.2,0.85+f*1.05);
+ torso.position.set(0,1.12-f*0.18,f*0.1);
+ belly.visible=f>0.1;
+ belly.scale.set((1.05+f*1.85)*pulse,0.78+f*1.15,(0.85+f*1.25)*pulse);
+ belly.position.set(0,0.68-f*0.2,0.28+f*0.42);
+ chin.visible=f>0.28;
+ chin.position.set(0,-0.64,0.46);
+ chin.scale.set(0.9+f*1.7,0.6+f*1.05,0.7+f*0.85);
+ const thick=1+f*0.85;
+ armL.scale.set(thick,1-f*0.06,thick);
+ armR.scale.set(thick,1-f*0.06,thick);
+ legL.scale.set(1+f*0.72,1,1+f*0.72);
+ legR.scale.set(1+f*0.72,1,1+f*0.72);
+ armL.position.set(-0.72-f*0.58,1.55-f*0.2,0.06);
+ armR.position.set(0.72+f*0.58,1.55-f*0.2,0.06);
+ legL.position.set(-0.27-f*0.26,0.9,0.02);
+ legR.position.set(0.27+f*0.26,0.9,0.02);
+ neck.scale.set(1+f*1.35,1-f*0.12,1+f*0.9);
+ const cx=1+f*1.25,cy=0.7+f*0.6,cz=0.3+f*0.4;
+ chL.scale.set(cx,cy,cz);chR.scale.set(cx,cy,cz);
+}
+function applyFace(){
+ const hurt=face==='hurt',happy=face==='happy',sleep=face==='sleep',smug=face==='smug';
+ eyeL.scale.set(1,hurt?0.25:happy?0.3:sleep?0.15:smug?0.38:1.2,0.6);
+ eyeR.scale.set(1,hurt?0.25:happy?0.3:sleep?0.15:smug?0.28:1.2,0.6);
+ eyeL.rotation.z=hurt?-0.5:smug?0.62:0;eyeR.rotation.z=hurt?0.5:smug?-0.2:0;
+ smile.visible=!hurt&&!sleep;oMouth.visible=hurt||sleep;
+ smile.position.x=smug?0.07:0;
+ smile.rotation.z=smug?Math.PI+0.7:Math.PI;
+ smile.scale.set(happy?1.3:smug?0.82:1,happy?1.3:smug?0.62:1,1);
+ bru.forEach((b,i)=>b.visible=S.bruise>i);
+ dirt.forEach(d=>d.visible=S.clean<30);
+ updateCrown();
+ bodyShape();
+}
+function resize(){
+ const w=cv.clientWidth,h=cv.clientHeight;
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);
+
+let tilt=0,tv=0,sq=0,sv=0,rotY=0,rotV=0,jump=0,jv=0,hurtArms=0;
+const clock=new THREE.Clock();
+function loop(){
+ const dt=Math.min(clock.getDelta(),0.033),t=clock.elapsedTime;
+ tv+=(-tilt*140-tv*9)*dt;tilt+=tv*dt;
+ sv+=(-sq*160-sv*8)*dt;sq+=sv*dt;
+ jv-=14*dt;jump+=jv*dt;if(jump<0){jump=0;jv=0}if(jump>0.7){jump=0.7;if(jv>0)jv=0}
+ if(!dragging){rotY+=rotV*dt;rotV*=0.92;rotY+=(0-rotY)*0.02*(Math.abs(rotV)<0.05?1:0)}
+ const f=(S.fat||0)/100;
+ chr.rotation.set(0,rotY,tilt+Math.sin(t*1.6)*f*0.09);
+ bodyShape(t);
+ cam.position.z=9.2+f*0.55;
+ cam.lookAt(0,1.5-f*0.18,0);
+ const br=1+Math.sin(t*2)*(0.012+f*0.008);
+ chr.scale.set((1+sq*0.5)*br,(1-sq)*br,(1+sq*0.5));
+ chr.position.y=jump;
+ const pose=face==='hurt'?2.25:face==='smug'?0.48:face==='happy'?1.05:0.14;
+ hurtArms+=(pose-hurtArms)*0.15;
+ armL.rotation.z=-hurtArms-Math.sin(t*2)*0.03;
+ armR.rotation.z=hurtArms+Math.sin(t*2+1)*0.03;
+ head.rotation.z=face==='smug'?-0.12:Math.sin(t*1.3)*0.03;
+ head.rotation.y=face==='smug'?0.16:0;
+ head.rotation.x=face==='smug'?-0.12:0;
+ renderer.render(scene,cam);requestAnimationFrame(loop);
+}
+
+/* ---------- 마음 ---------- */
+function listen(){return S.ego>=65?0.32:S.ego>=45?0.55:S.ego>=28?0.78:1}
+function joy(){return S.ego>=65?0.25:S.ego>=45?0.42:S.ego>=28?0.65:S.spoil>=32?0.82:1}
+function markEgo(){if(S.ego>S.egoPeak)S.egoPeak=S.ego}
+function addSpoil(n){
+ S.spoil=clamp(S.spoil+n);
+ const p=S.spoil;
+ const pressure=p<8?0.12:p<18?0.4:p<32?0.7:p<50?1:1.25;
+ const relapse=(S.egoPeak>=26?0.55:0)+(S.egoPeak>=55?0.25:0);
+ S.ego=clamp(S.ego+n*(pressure+relapse));
+ markEgo();
+}
+function humble(){
+ const drop=S.ego>=55?9:S.ego>=35?7:S.ego>=18?5.5:3.5;
+ S.ego=clamp(S.ego-drop);
+ S.spoil=clamp(S.spoil-7);
+}
+function grow(k,v){S.st[k]=clamp(S.st[k]+v)}
+function refuses(kind){
+ if(S.ego<30)return false;
+ let p=(S.ego-24)/130;
+ if(kind==='wash')p*=0.65;
+ if(kind==='study')p*=1.1;
+ return Math.random()<p;
+}
+function attitude(){
+ const e=S.ego,s=S.spoil,c=S.cnt;
+ if(e>=66)return '세상 중심이 자기라고 믿는 중';
+ if(e>=48)return '말을 흘려듣고 건방이 굳는 중';
+ if(e>=32)return '눈이 건방져진 중';
+ if(e>=18)return '슬슬 말대꾸하는 중';
+ if(s>=26)return '응석이 버릇이 되는 중';
+ if(S.egoPeak>=32&&e<18)return '한풀 꺾였지만, 또 오냐오냐하면 위험한 중';
+ if(c.hit>=25)return '눈빛이 점점 사나워지는 중';
+ if(c.hit>=10)return '살짝 삐딱해지는 중';
+ if(c.teach>=22&&e<8&&S.mood<45)return '눈치만 살피는 중';
+ if(total()>=8&&c.hit===0&&e<10)return '사랑 듬뿍, 아직 순한 중';
+ return '무럭무럭 크는 중';
+}
+function noteEgo(prev){
+ const ups=[
+  [18,'슬슬 말대꾸가 나와요. 지금 타일러 두면 풀려요'],
+  [32,'건방이 눈에 밟혀요. 오냐오냐를 더 하면 굳어져요'],
+  [48,'말을 흘려듣기 시작해요. 때려서는 안 고쳐져요'],
+  [66,'세상 중심에 자기만 있다고 믿기 시작해요']
+ ];
+ for(const [n,msg] of ups){
+  if(prev<n&&S.ego>=n){sayBubble(msg);return true}
+ }
+ if(S.ego>=32)softened=false;
+ if(prev>=32&&S.ego<28&&!softened){
+  softened=true;
+  sayBubble('한풀 꺾였어요. 또 오냐오냐하면 금세 되살아나요');
+  return true;
+ }
+ return false;
+}
+function noteFat(prev){
+ const ups=[
+  [30,'볼이 통통해졌어요'],
+  [55,'배가 슬슬 나와요. 운동을 시키면 빠져요'],
+  [80,'살이 많이 붙었어요. 숨이 차 보여요']
+ ];
+ for(const [n,msg] of ups){
+  if(prev<n&&S.fat>=n){sayBubble(msg);return true}
+ }
+ if(prev>=55&&S.fat<42){sayBubble('살이 좀 빠졌어요');return true}
+ return false;
+}
+function say(base,key,opt){
+ let pool;
+ if(opt.refused)pool=VOICE.refuse[key]||VOICE.refuse.generic;
+ else if(opt.defiant)pool=VOICE.defiant;
+ else if(key==='teach'&&opt.humbled)pool=VOICE.humble;
+ else if(key==='teach'&&S.ego>=42)pool=VOICE.arrogant.teach;
+ else if(key==='teach'&&S.ego>=16)pool=VOICE.cheeky.teach.concat(base);
+ else if(S.ego>=48&&Math.random()<0.85)pool=(VOICE.arrogant[key]||[]).concat(VOICE.arrogant.generic);
+ else if(S.ego>=18&&Math.random()<0.62)pool=(VOICE.cheeky[key]||[]).concat(VOICE.cheeky.generic);
+ else if(S.cnt.teach>=18&&S.ego<8&&S.mood<50&&Math.random()<0.5)pool=VOICE.meek;
+ else pool=base;
+ if(!opt.refused&&key==='feed'&&(S.fat||0)>=40)pool=pool.concat(['배 나왔어','살쪘나 봐','옷이 끼어','숨이 살짝 차']);
+ if(!opt.refused&&key==='exercise'&&(S.fat||0)>=45)pool=pool.concat(['헉, 배가 출렁여','살 때문에 더 힘들어','조금 빠졌나?']);
+ sayBubble(pool[Math.floor(Math.random()*pool.length)]);
+}
+function meter(name,value,cls){
+ const v=Math.max(0,Math.min(100,value));
+ return `<div class="bar ${cls}"><div class="nm"><span>${name}</span><em>${Math.round(value)}</em></div><i><b style="width:${v}%"></b></i></div>`;
+}
+function renderBars(){
+ $('bars').innerHTML=[['배부름',S.hunger,'b-hunger'],['청결',S.clean,'b-clean'],['기분',S.mood,'b-mood'],['살',S.fat||0,'b-fat']].map(([n,v,c])=>meter(n,v,c)).join('');
+ $('title').textContent=(S.name||'세히')+' 키우기';
+}
+const total=()=>Object.values(S.cnt).reduce((a,b)=>a+b,0);
+function renderProg(){
+ const n=Math.min(100,total()),done=!!S.ending;
+ $('prog').innerHTML=`<div class="nm"><span>${done?'장래가 정해졌어요':'장래'}</span><em>${done?100:n}/100</em></div><i><b style="width:${done?100:n}%"></b></i>`;
+}
+function renderStats(){
+ const st=S.st;
+ const fold=$('fold-mind');
+ fold.classList.toggle('warm',S.ego>=28&&S.ego<48);
+ fold.classList.toggle('hot',S.ego>=48);
+ $('mind-sum').textContent=attitude();
+ $('mind').innerHTML=`<div class="hearts">${meter('응석',S.spoil,'b-spoil')}${meter('건방',S.ego,'b-ego')}</div>`;
+ $('stats').innerHTML=[
+  ['지능',st.intel,'b-intel'],['체력',st.fit,'b-fit'],['감성',st.art,'b-art'],['인성',st.manner,'b-manner'],
+  ['사회성',st.social,'b-social'],['끈기',st.grit,'b-grit'],['매력',st.charm,'b-charm'],['호기심',st.wonder,'b-wonder']
+ ].map(([n,v,c])=>meter(n,v,c)).join('');
+}
+function refresh(){applyColors();applyFace();renderBars();renderStats();renderProg()}
+const idleFace=()=>S.mood<25?'hurt':S.ego>=30?'smug':'normal';
+function setFace(f,ms){face=f;clearTimeout(faceT);applyFace();faceT=setTimeout(()=>{face=idleFace();applyFace()},ms||900)}
+function fx(e,ev){
+ const stg=$('stage'),r=stg.getBoundingClientRect(),el=document.createElement('div');
+ el.className='fx';el.textContent=e;el.style.left=(ev.clientX-r.left-15)+'px';el.style.top=(ev.clientY-r.top-15)+'px';
+ stg.appendChild(el);setTimeout(()=>el.remove(),700);
+}
+function bump(dir,power){
+ tv+=dir*power*5;sv+=power*3;
+ if(S.shk){document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake')}
+ if(S.vib){try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
+}
+let activeTab='care',careSel='pat';
+function pickEnding(){
+ const c=S.cnt,h=c.hit,st=S.st,ego=S.ego;
+ if(h===0&&ego<14&&S.spoil<22&&c.teach>=6&&Math.min(c.pat,c.feed,c.wash,c.study,c.play)>=5&&st.manner>=15)return 'legend';
+ if(h>=70)return 'boss';
+ if(h>=40)return 'delinquent';
+ if(ego>=32&&ego<72&&h<16&&st.intel>=48&&st.intel+8>=st.charm)return 'prodigy';
+ if(ego>=36&&ego<72&&h<16&&st.charm>=50)return 'diva';
+ if(ego>=72&&h<30)return 'tyrant';
+ if(ego>=34&&h<24)return 'brat';
+ if((S.hunger+S.clean)/2<25)return 'wander';
+ if(h>=15)return 'boxer';
+ if(h>=6)return 'shy';
+ if(c.teach>=32&&ego<12&&st.social<32&&S.spoil<12)return 'clerk';
+ const sc={
+  scientist:c.study*3.3,
+  athlete:c.exercise*3.3,
+  musician:c.sing*3.1,
+  teacher:c.teach*2.4,
+  popular:c.play*1.55+c.pat*1.65,
+  actor:c.sing*1.9+c.play*1.9,
+  explorer:c.study*2.05+c.play*2.15,
+  captain:(c.exercise>=15&&c.teach>=10&&c.study>=8)?c.exercise*2.05+c.teach*1.35+c.study*1.25:0,
+  chef:c.feed*2.7,
+  doctor:c.heal*3.4,
+  healer:c.pat*2.35,
+  designer:c.wash*2.7,
+  idol:c.play*2.85+c.sing*0.7
+ };
+ return Object.entries(sc).sort((a,b)=>b[1]-a[1])[0][0];
+}
+function showEnd(){
+ const E=ENDS[S.ending],c=S.cnt,st=S.st;
+ applyColors();face=E.face;applyFace();
+ const round=v=>Math.round(v);
+ $('end').innerHTML=`<div style="font-size:50px">${E.e}</div><h2>${E.t}</h2><p>${E.d}</p><p class="small">쓰다듬기 ${c.pat} · 밥 ${c.feed} · 씻기기 ${c.wash} · 치료 ${c.heal} · 책 ${c.study} · 놀기 ${c.play} · 타이르기 ${c.teach} · 운동 ${c.exercise} · 노래 ${c.sing} · 손보기 ${c.hit}</p><p class="small">지능 ${round(st.intel)} · 체력 ${round(st.fit)} · 감성 ${round(st.art)} · 인성 ${round(st.manner)} · 사회성 ${round(st.social)} · 끈기 ${round(st.grit)} · 매력 ${round(st.charm)} · 호기심 ${round(st.wonder)}</p><p class="small">응석 ${round(S.spoil)} · 건방 ${round(S.ego)} · 살 ${round(S.fat||0)}</p><button class="go" id="again">다시 키우기</button>`;
+ $('end').hidden=false;$('again').onclick=restart;
+ sayBubble('세히의 장래가 정해졌어요');renderProg();
+ try{$('end').scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}
+}
+function restart(){
+ S.cnt=blankCnt();S.st=blankStats();S.spoil=0;S.ego=0;S.egoPeak=0;S.ending=null;softened=false;
+ S.hunger=70;S.clean=70;S.mood=70;S.fat=0;S.bruise=0;S.pending=null;S.sinceEv=0;S.recent=[];pendingEv=null;face='normal';
+ $('event').hidden=true;$('end').hidden=true;save();refresh();sayBubble('새로운 세히가 태어났어요');
+}
+function tuck(gain){
+ const before=S.hunger;
+ S.hunger=clamp(before+gain);
+ const over=Math.max(0,before-58);
+ const spill=Math.max(0,before+gain-100);
+ const add=over*0.07+spill*0.11+(before>=78?gain*0.05:0);
+ S.fat=clamp((S.fat||0)+add);
+}
+function burn(n){S.fat=clamp((S.fat||0)-n)}
+function applyCare(key){
+ const J=joy(),L=listen(),share=S.ego>=45?0.7:1;
+ if(key==='pat'){S.mood=clamp(S.mood+8*J);grow('art',0.5);grow('social',0.85);grow('charm',0.25);addSpoil(1.7)}
+ if(key==='feed'){tuck(22);S.mood=clamp(S.mood+4*J);grow('fit',(S.fat||0)>62?0.35:1.1);grow('charm',0.3);addSpoil(1.15)}
+ if(key==='wash'){S.clean=clamp(S.clean+26);S.mood=clamp(S.mood+3);grow('manner',1.2*L);grow('charm',1.15*L);addSpoil(0.2)}
+ if(key==='heal'){S.bruise=Math.max(0,S.bruise-1);S.mood=clamp(S.mood+5);grow('manner',0.5);grow('social',0.45)}
+ if(key==='study'){S.mood=clamp(S.mood+2);S.hunger=clamp(S.hunger-2);grow('intel',3.4*L);grow('wonder',2.2*L);grow('grit',0.55*L);S.spoil=clamp(S.spoil-0.4);S.ego=clamp(S.ego-0.2)}
+ if(key==='play'){S.mood=clamp(S.mood+9*J);S.hunger=clamp(S.hunger-3);S.clean=clamp(S.clean-2);grow('social',1.7*share);grow('fit',0.65);grow('art',0.5);grow('charm',1.15);grow('wonder',0.85);addSpoil(1.6);burn(0.9)}
+ if(key==='exercise'){S.mood=clamp(S.mood-1);S.hunger=clamp(S.hunger-5);S.clean=clamp(S.clean-4);grow('fit',3.35*L);grow('grit',2.15*L);S.spoil=clamp(S.spoil-0.8);S.ego=clamp(S.ego-0.45);burn(5.6*L)}
+ if(key==='sing'){S.mood=clamp(S.mood+4*J);grow('art',3.15*L);grow('charm',1.9);grow('social',0.2);addSpoil(0.65)}
+ if(key==='teach'){
+  const sulk=S.ego<8&&S.spoil<6?6:S.ego>=45?7:S.ego>=20?4.5:2.5;
+  S.mood=clamp(S.mood-sulk);
+  grow('manner',3.5*Math.max(L,0.55));
+  grow('grit',1.35*Math.max(L,0.5));
+  humble();
+ }
+}
+const nm=()=>S.name||'세히';
+const cocky=()=>S.ego>=34;
+const EVENTS=[
+ {id:'cat',e:'🐱',t:'고양이가 따라왔어요',shout:'야옹!',w:()=>2,face:'happy',
+  text:()=>cocky()?`${nm()}가 고양이를 내려다봐요. "뭐야, 이거."`:`골목에서 고양이가 ${nm()} 발치에 앉아 골골거려요.`,
+  choices:[
+   {n:'같이 밥 주기',face:'happy',line:()=>cocky()?'…흥, 배고픈가 보네':'고양이가 골골거리고 세히 표정이 풀려요',apply(){S.hunger=clamp(S.hunger-6);S.mood=clamp(S.mood+6);grow('social',3);grow('manner',1.2);S.spoil=clamp(S.spoil+0.5)}},
+   {n:'조용히 구경하기',face:'normal',line:'한참을 관찰하다 살금살금 돌아와요',apply(){grow('wonder',3);S.mood=clamp(S.mood+2)}}
+  ]},
+ {id:'rain',e:'🌧️',t:'갑자기 비가 쏟아져요',shout:'비가 와!',w:()=>2,
+  text:()=>cocky()?'세히가 하늘을 째려봐요. "옷 젖으면 네가 책임져."':'세히가 양손을 내밀고 비를 맞아요.',
+  choices:[
+   {n:'같이 달리기',face:'happy',line:'신발까지 젖었지만 웃음소리가 커요',apply(){grow('fit',3);grow('grit',2);S.clean=clamp(S.clean-12);S.mood=clamp(S.mood+5);S.hunger=clamp(S.hunger-4);burn(3)}},
+   {n:'우산 씌워 주기',face:'happy',line:()=>cocky()?'우산은 받는데 고맙다는 말은 없어요':'우산 아래에서 어깨를 붙이고 걸어요',apply(){S.mood=clamp(S.mood+4);S.clean=clamp(S.clean+4);addSpoil(1.3)}}
+  ]},
+ {id:'trip',e:'💥',t:'뛰다 넘어졌어요',shout:'앗!',w:()=>2,face:'hurt',
+  text:()=>`${nm()} 무릎에 흙이 묻었어요. ${cocky()?'눈은 젖었는데 입은 삐죽해요.':'눈이 동그래져 있어요.'}`,
+  choices:[
+   {n:'일으켜 주고 달래기',face:'normal',line:'코를 훌쩍이다 다시 일어나요',apply(){S.mood=clamp(S.mood+3);grow('grit',1.5);grow('manner',1);S.bruise=Math.min(5,S.bruise+(Math.random()<0.25?1:0))}},
+   {n:'꼭 안아 주기',face:'happy',line:()=>cocky()?'안기는 척하다 더 안겨 있어요':'흙투성이 그대로 안겨 와요',apply(){S.mood=clamp(S.mood+7);addSpoil(1.8);S.clean=clamp(S.clean-4)}}
+  ]},
+ {id:'coin',e:'🪙',t:'길에서 동전을 주웠어요',shout:'반짝인다!',w:()=>2,
+  text:()=>cocky()?'세히가 동전을 튕겨요. "이걸로 뭘 사 주지?"':'세히가 동전을 두 손으로 꼭 쥐어요.',
+  choices:[
+   {n:'저금통에 넣기',face:'normal',line:'통이 짤랑, 세히가 고개를 끄덕여요',apply(){grow('grit',2.5);grow('manner',2);S.ego=clamp(S.ego-1)}},
+   {n:'과자 사 주기',face:'happy',line:()=>cocky()?'봉지째 들고 "하나 더" 해요':'부스러기를 나누며 웃어요',apply(){tuck(10);S.fat=clamp(S.fat+1.2);S.mood=clamp(S.mood+5);addSpoil(1.6)}}
+  ]},
+ {id:'hw',e:'📝',t:'숙제가 산더미예요',shout:'하기 싫어…',w:()=>total()>=8?2:0,
+  text:()=>cocky()?'세히가 공책을 밀어 놔요. "이건 내일의 나야."':'연필을 쥐었다 놓으며 세히가 당신을 봐요.',
+  choices:[
+   {n:'옆에 앉아 같이 풀기',face:'normal',line:'틀려도 지우개로 다시 시작해요',apply(){grow('intel',4);grow('grit',2);grow('wonder',1);S.mood=clamp(S.mood-2);S.ego=clamp(S.ego-1.2);S.hunger=clamp(S.hunger-3)}},
+   {n:'오늘은 덮어 두기',face:'smug',line:()=>cocky()?'당연하다는 얼굴로 공책을 덮어요':'안도하는 한숨이 나와요',apply(){S.mood=clamp(S.mood+5);addSpoil(2.1)}}
+  ]},
+ {id:'invite',e:'🎈',t:'친구가 놀러 오래요',shout:'나 나가도 돼?',w:()=>(S.cnt.play>=1||S.st.social>=8)?3:0,
+  text:()=>cocky()?'세히가 팔짱을 껴요. "그 애, 나랑 놀 자격 있어?"':'초인종에 세히 발이 이미 신발을 향해요.',
+  choices:[
+   {n:'마음껏 놀다 오게 하기',face:'happy',line:'해가 져서야 흙 묻은 웃음으로 돌아와요',apply(){grow('social',4);grow('charm',1.5);grow('fit',1);S.hunger=clamp(S.hunger-6);S.clean=clamp(S.clean-8);S.mood=clamp(S.mood+6);S.ego=clamp(S.ego-1);burn(1.4)}},
+   {n:'오늘은 집에 있기',face:'smug',line:()=>cocky()?'창밖을 보며 심통을 부려요':'고개는 끄덕여도 창문에 이마를 붙여요',apply(){S.mood=clamp(S.mood-4);grow('social',-1.5);addSpoil(1.2)}}
+  ]},
+ {id:'mud',e:'🪴',t:'옷이 진흙투성이에요',shout:'헤헤, 재밌었어',w:()=>2,face:'happy',
+  text:()=>cocky()?`${nm()}가 소매를 털어요. "세탁은 네가 하겠지."`:'세히 볼에 진흙 점이 찍혀 있어요.',
+  choices:[
+   {n:'같이 빨래하고 씻기',face:'normal',line:'거품 속에서 오늘 일을 이야기해요',apply(){S.clean=clamp(S.clean+22);grow('manner',2);grow('grit',1);S.mood=clamp(S.mood+1)}},
+   {n:'더 놀게 두기',face:'happy',line:()=>cocky()?'진흙을 일부러 한 번 더 튀겨요':'진흙 경단을 만들어 가져와요',apply(){S.clean=clamp(S.clean-10);S.mood=clamp(S.mood+6);grow('art',2);grow('social',1);addSpoil(1.4)}}
+  ]},
+ {id:'errand',e:'🏪',t:'심부름이 생겼어요',shout:'나 혼자?',w:()=>total()>=10?2:0,
+  text:()=>'이웃이 간장 한 병만 맡아 달래요. '+ (cocky()?`${nm()} 표정이 벌써 귀찮아 보여요.`:'세히가 주머니에 손을 넣으며 기다려요.'),
+  choices:[
+   {n:'직접 시켜 보기',face:'normal',line:'잔돈까지 꼭 쥐고 돌아와요',apply(){grow('grit',3);grow('manner',2.5);grow('social',1);S.mood=clamp(S.mood-2);S.ego=clamp(S.ego-2);S.spoil=clamp(S.spoil-2)}},
+   {n:'대신 다녀오기',face:'smug',line:()=>cocky()?'소파에 누운 채 손만 흔들어요':'미안한 얼굴로 주스를 따라 줘요',apply(){S.mood=clamp(S.mood+3);addSpoil(2)}}
+  ]},
+ {id:'dream',e:'🌙',t:'악몽을 꾸고 깨었어요',shout:'…무서웠어',w:()=>S.mood<62?3:1,face:'hurt',
+  text:()=>S.cnt.hit>=6?`${nm()}가 이불 끝만 잡고 있어요. 혼날까 봐 눈치를 봐요.`:'세히가 잠옷 바람으로 방문을 열어요.',
+  choices:[
+   {n:'불 끄고 옆에 있기',face:'happy',line:'숨소리가 고르게 돌아올 때까지 있어요',apply(){S.mood=clamp(S.mood+8);grow('art',1.5);grow('manner',1);addSpoil(0.8)}},
+   {n:'물 한 잔만 주고 보내기',face:'normal',line:()=>S.cnt.hit>=6?'고개를 숙인 채 다시 이불로 들어가요':'물을 마시고 스스로 눈을 감아요',apply(){grow('grit',2);S.mood=clamp(S.mood-1)}}
+  ]},
+ {id:'fight',e:'😠',t:'친구랑 다퉜대요',shout:'그 애가 먼저야!',w:()=>(S.ego>=18||S.st.social>=12)?3:0,face:'hurt',
+  text:()=>cocky()?`${nm()}가 팔짱을 껴요. "내가 맞는데 왜 내가 사과해?"`:'세히 눈이 붉어요. 말은 빨리, 숨은 가빠요.',
+  choices:[
+   {n:'양쪽 이야기 듣기',face:'normal',line:'끝에 "…내가 좀 세게 말했어"가 나와요',apply(){grow('manner',3);grow('social',2);S.ego=clamp(S.ego-3);S.spoil=clamp(S.spoil-2);S.mood=clamp(S.mood-1)}},
+   {n:'세히 편만 들기',face:'smug',line:()=>cocky()?'당연하다는 듯 턱을 들어요':'울음은 그쳤지만 친구 이름은 안 나와요',apply(){S.mood=clamp(S.mood+3);grow('social',-2);addSpoil(1.8)}}
+  ]},
+ {id:'stage',e:'🎤',t:'즉석 노래 무대예요',shout:'나 불러도 돼?',w:()=>(S.cnt.sing>=1||S.st.charm>=12||S.st.art>=12)?3:0,
+  text:()=>cocky()?'세히가 이미 가운데로 나가요. 박수를 기다리고 있어요.':'세히가 마이크 대신 숟가락을 쥐고 망설여요.',
+  choices:[
+   {n:'같이 한 소절 부르기',face:'happy',line:'틀려도 둘 다 웃어서 박자가 돌아와요',apply(){grow('art',3);grow('charm',2);grow('social',1.5);S.mood=clamp(S.mood+4);S.ego=clamp(S.ego-0.8)}},
+   {n:'잘한다고만 하기',face:'smug',line:()=>cocky()?'박수를 더 요구하는 눈빛이에요':'얼굴이 빨개진 채 한 번 더 허밍해요',apply(){grow('charm',1);S.mood=clamp(S.mood+3);addSpoil(1.7)}}
+  ]},
+ {id:'star',e:'✨',t:'밤에 별이 쏟아져요',shout:'저거 봐!',w:()=>(S.st.wonder>=8||total()>=12)?2:0,
+  text:()=>'창밖이 갑자기 밝아요. '+ (cocky()?`${nm()}가 "제일 밝은 건 나랑 닮았지" 해요.`:'세히가 당신의 소매를 당겨요.'),
+  choices:[
+   {n:'별 이름 같이 맞히기',face:'happy',line:'모르는 별은 둘이 이름을 붙여 줘요',apply(){grow('intel',2);grow('wonder',3.5);grow('art',1);S.mood=clamp(S.mood+3)}},
+   {n:'소원만 들어주기',face:'happy',line:()=>cocky()?'소원이 세 개로 늘어나요':'눈을 감고 한참을 생각해요',apply(){S.mood=clamp(S.mood+6);grow('wonder',1);addSpoil(1.5)}}
+  ]},
+ {id:'fridge',e:'🥟',t:'밤중에 냉장고를 열었어요',shout:'배고파!',w:()=>S.hunger<45?4:0,face:'hurt',
+  text:()=>cocky()?'세히가 냉장고 불을 등지고 서 있어요. "뭐가 이렇게 없어?"':'세히가 빈 접시를 들고 서성여요.',
+  choices:[
+   {n:'같이 간단한 요리',face:'happy',line:'서툰 칼질 끝에 따뜻한 그릇이 나와요',apply(){tuck(18);grow('fit',1.5);grow('manner',1);grow('grit',1);S.mood=clamp(S.mood+4);S.clean=clamp(S.clean-3)}},
+   {n:'달콤한 야식 허락',face:'smug',line:()=>cocky()?'접시를 비우고도 눈을 떼지 않아요':'입가에 설탕이 남아요',apply(){tuck(14);S.fat=clamp(S.fat+1.6);S.mood=clamp(S.mood+3);addSpoil(2)}}
+  ]},
+ {id:'belly',e:'🤒',t:'배가 아프대요',shout:'으으…',w:()=>(S.hunger>88||S.hunger<30)?4:0,face:'hurt',
+  text:()=>S.hunger>88?`${nm()}가 배를 잡고 있어요. 너무 많이 먹은 얼굴이에요.`:`${nm()}가 식은땀을 흘려요. 빈속인 채 오래 있었어요.`,
+  choices:[
+   {n:'죽 끓여 돌보기',face:'normal',line:'숟가락을 건넬 때마다 표정이 풀려요',apply(){if(S.hunger<40)tuck(16);else{S.hunger=clamp(S.hunger-8);burn(2)}grow('fit',2);grow('manner',2);S.mood=clamp(S.mood+4)}},
+   {n:'약만 주고 재우기',face:'sleep',line:'약은 삼켰지만 손은 이불 밖을 더듬어요',apply(){S.mood=clamp(S.mood+1);grow('fit',0.8);S.hunger=clamp(S.hunger-4)}}
+  ]},
+ {id:'shop',e:'🛍️',t:'가게에서 큰소리가 났어요',shout:'이게 뭐야!',w:()=>S.ego>=30?4:0,face:'smug',
+  text:()=>`${nm()}가 점원에게 말투를 높였어요. 줄 선 사람들이 돌아봐요.`,
+  choices:[
+   {n:'그 자리에서 사과시키기',face:'normal',line:'목소리는 작아도, 고개는 숙여져요',apply(){S.ego=clamp(S.ego-6);S.spoil=clamp(S.spoil-4);grow('manner',3.5);grow('social',1);S.mood=clamp(S.mood-5)}},
+   {n:'손 잡고 그냥 나오기',face:'smug',line:'문을 나서며 "내가 뭘 잘못했는데" 해요',apply(){S.ego=clamp(S.ego+3);markEgo();grow('social',-2.5);S.mood=clamp(S.mood+1);addSpoil(1.2)}}
+  ]},
+ {id:'gift',e:'🎁',t:'선물을 트집 잡아요',shout:'이거밖에 없어?',w:()=>S.ego>=24&&S.spoil>=18?4:0,face:'smug',
+  text:()=>'친구 선물을 풀어 놓고 세히가 입을 삐죽여요.',
+  choices:[
+   {n:'마음부터 보게 하기',face:'normal',line:'포장지를 다시 접으며 귀가 빨개져요',apply(){S.ego=clamp(S.ego-4);S.spoil=clamp(S.spoil-3);grow('manner',3);grow('art',1);S.mood=clamp(S.mood-3)}},
+   {n:'더 좋은 걸로 바꿔 주기',face:'smug',line:'새 상자를 안은 채 고맙다는 말은 삼켜요',apply(){S.mood=clamp(S.mood+2);grow('charm',0.5);addSpoil(2.4)}}
+  ]},
+ {id:'bruise',e:'🩹',t:'어제 맞은 자리가 보여요',shout:'…여기',w:()=>S.cnt.hit>=3&&S.bruise>0?4:0,face:'hurt',
+  text:()=>`${nm()}가 소매를 조금 걷어요. 말은 없고, 눈만 당신을 봐요.`,
+  choices:[
+   {n:'연고 바르고 안아 주기',face:'happy',line:'아프다는 말을 이제야 해요',apply(){S.bruise=Math.max(0,S.bruise-1);S.mood=clamp(S.mood+7);grow('manner',1.5);grow('social',1.5)}},
+   {n:'다음엔 맞을 짓 하지 마',face:'hurt',line:'소매를 다시 내리고 방을 향해요',apply(){S.mood=clamp(S.mood-7);grow('manner',-1);S.ego=clamp(S.ego-0.4)}}
+  ]},
+ {id:'race',e:'🏁',t:'즉석 달리기 대회예요',shout:'출발이야!',w:()=>(S.st.fit>=16||S.cnt.exercise>=3)?3:0,
+  text:()=>'공원에 줄이 생겼어요. '+ (cocky()?`${nm()}가 출발선에서 주위를 훑어요.`:'세히가 신발 끈을 두 번 고쳐 매요.'),
+  choices:[
+   {n:'끝까지 뛰게 하기',face:'happy',line:'꼴등은 아니어도, 숨이 차도록 들어와요',apply(){grow('fit',4);grow('grit',3);S.hunger=clamp(S.hunger-7);S.clean=clamp(S.clean-6);S.mood=clamp(S.mood+2);S.ego=clamp(S.ego-1);burn(4.5)}},
+   {n:'지기 전에 불러오기',face:'smug',line:()=>cocky()?'안 뛴 경기를 이긴 것처럼 말해요':'물만 마시고 벤치에 앉아요',apply(){S.mood=clamp(S.mood+2);addSpoil(1.5);grow('grit',-0.5)}}
+  ]},
+ {id:'quiz',e:'❓',t:'갑자기 퀴즈 대회예요',shout:'정답이 뭐야?',w:()=>(S.st.intel>=16||S.cnt.study>=3)?3:0,
+  text:()=>cocky()?`${nm()}가 버튼을 잡아요. "틀리면 문제가 이상한 거야."`:`${nm()}가 손을 들었다 말았다 해요.`,
+  choices:[
+   {n:'힌트만 주고 맡기기',face:'happy',line:'맞힌 뒤에야 당신을 돌아봐요',apply(){grow('intel',3.5);grow('wonder',2);grow('grit',1.5);S.mood=clamp(S.mood+3);S.ego=clamp(S.ego-1)}},
+   {n:'답을 알려 주기',face:'smug',line:()=>cocky()?'자기가 맞힌 것처럼 고갤 들어요':'답은 맞았는데 기분이 묘해요',apply(){grow('intel',0.8);S.mood=clamp(S.mood+2);addSpoil(1.6)}}
+  ]},
+ {id:'blanket',e:'🛏️',t:'이불에서 안 나와요',shout:'오늘 쉬고 싶어',w:()=>S.mood<38?4:0,face:'sleep',
+  text:()=>S.cnt.teach>=12&&S.ego<12?'세히가 이불 속에서 작은 소리로 "혼나는 거 아니지?" 해요.':'방 안이 조용하고, 이불만 산처럼 있어요.',
+  choices:[
+   {n:'이불 곁에 앉아 있기',face:'normal',line:'한참 뒤 머리만 쏙 내밀어요',apply(){S.mood=clamp(S.mood+7);grow('art',1);grow('manner',1)}},
+   {n:'억지로 끌어내기',face:'hurt',line:()=>cocky()?'끌려 나오며 하루 종일 말대꾸를 해요':'나오긴 했는데 말이 없어요',apply(){S.mood=clamp(S.mood-4);grow('grit',1);S.ego=clamp(S.ego+(cocky()?1.5:-0.5))}}
+  ]},
+ {id:'bug',e:'🐞',t:'방에 벌레가 들어왔어요',shout:'으악, 저거!',w:()=>1,face:'hurt',
+  text:()=>cocky()?`${nm()}가 의자 위로 올라가요. "네가 치워. 지금."`:'세히가 당신 뒤로 숨으며 손가락으로 가리켜요.',
+  choices:[
+   {n:'같이 컵으로 내보내기',face:'happy',line:'창밖으로 보내고 둘 다 한숨을 쉬어요',apply(){grow('grit',2);grow('wonder',2);S.mood=clamp(S.mood+3);S.ego=clamp(S.ego-0.6)}},
+   {n:'대신 잡아 주기',face:'happy',line:()=>cocky()?'내려오며 "잘했네"를 혼잣말처럼 해요':'세히가 간식 접시를 밀어 줘요',apply(){S.mood=clamp(S.mood+4);addSpoil(1.3)}}
+  ]},
+ {id:'cookie',e:'🍪',t:'이웃이 쿠키를 들고 왔어요',shout:'냄새 난다',w:()=>2,
+  text:()=>'따뜻한 접시가 현관에 있어요. '+ (cocky()?`${nm()}가 먼저 가장 큰 걸 집어요.`:'세히가 접시를 두 손으로 받아요.'),
+  choices:[
+   {n:'이웃에게 고맙다 하게 하기',face:'happy',line:'현관 앞에서 꾸벅, 귀가 빨개져요',apply(){tuck(6);grow('manner',3);grow('social',2.5);S.mood=clamp(S.mood+4);S.ego=clamp(S.ego-1.5)}},
+   {n:'방에서 몰래 다 먹기',face:'smug',line:()=>cocky()?'부스러기를 남긴 채 배부르다 해요':'입가의 초콜릿을 얼른 닦아요',apply(){tuck(12);S.fat=clamp(S.fat+1.1);S.mood=clamp(S.mood+3);grow('social',-1);addSpoil(1.5)}}
+  ]},
+ {id:'boast',e:'👑',t:'사람들 앞에서 잘난 척해요',shout:'내가 제일이지?',w:()=>S.ego>=36?4:0,face:'smug',
+  text:()=>`${nm()}가 모인 사람들 한가운데서 자기 이야기만 하고 있어요.`,
+  choices:[
+   {n:'조용히 불러 말리기',face:'normal',line:'자리로 돌아오며 볼이 부풀어 있어요',apply(){S.ego=clamp(S.ego-5);S.spoil=clamp(S.spoil-3);grow('manner',3);grow('social',1);S.mood=clamp(S.mood-4)}},
+   {n:'크게 박수 쳐 주기',face:'smug',line:'박수가 커질수록 이야기가 길어져요',apply(){grow('charm',1.2);S.mood=clamp(S.mood+3);addSpoil(2.2)}}
+  ]},
+ {id:'lost',e:'🧸',t:'아끼던 걸 잃어버렸어요',shout:'어디 갔지',w:()=>total()>=6?2:0,face:'hurt',
+  text:()=>cocky()?`${nm()}가 방 안을 뒤지며 탓부터 해요. "네가 치웠지?"`:`${nm()} 눈이 벌써 유리알처럼 젖어 있어요.`,
+  choices:[
+   {n:'같이 집 안을 찾기',face:'happy',line:'소파 밑에서 나오고, 세히가 꼭 안아요',apply(){grow('grit',2);grow('wonder',1);S.mood=clamp(S.mood+6);S.ego=clamp(S.ego-1)}},
+   {n:'새것으로 바로 사 주기',face:'smug',line:()=>cocky()?'새 걸 받고도 옛것을 물어봐요':'안기는 하는데, 찾던 눈빛은 남아요',apply(){S.mood=clamp(S.mood+2);addSpoil(2.2)}}
+  ]},
+ {id:'fever',e:'🌡️',t:'손이 뜨거워요',shout:'으슬으슬…',w:()=>S.clean<35||S.mood<40?3:1,face:'hurt',
+  text:()=>`${nm()} 이마가 달아올라요. 평소보다 말이 적어요.`,
+  choices:[
+   {n:'하루 푹 재워 주기',face:'sleep',line:'잠꼬대 사이로 이름이 들려요',apply(){S.mood=clamp(S.mood+6);grow('fit',1.5);S.hunger=clamp(S.hunger-3);addSpoil(0.7)}},
+   {n:'일정대로 끌고 나가기',face:'hurt',line:'따라오긴 하는데 발걸음이 느려요',apply(){grow('grit',1.5);S.mood=clamp(S.mood-6);S.hunger=clamp(S.hunger-5);grow('fit',-1)}}
+  ]}
+];
+let pendingEv=null;
+function openEvent(ev,quiet){
+ pendingEv=ev;S.pending=ev.id;S.sinceEv=0;
+ $('ev-emoji').textContent=ev.e;
+ $('ev-title').textContent=ev.t;
+ $('ev-text').textContent=ev.text();
+ $('ev-choices').innerHTML=ev.choices.map((c,i)=>`<button class="go" data-i="${i}">${c.n}</button>`).join('');
+ $('event').hidden=false;
+ sayBubble(ev.shout);
+ setFace(ev.face||idleFace(),1400);
+ if(!quiet)jv=2.6;
+ save();
+}
+function rollEvent(){
+ if(needsName()||S.ending||pendingEv||S.pending)return false;
+ const recent=S.recent||[];
+ const bag=[];
+ EVENTS.forEach(ev=>{
+  const w=ev.w?ev.w():1;
+  if(w<=0)return;
+  const n=recent.includes(ev.id)?1:w;
+  for(let i=0;i<n;i++)bag.push(ev);
+ });
+ if(!bag.length)return false;
+ openEvent(bag[Math.floor(Math.random()*bag.length)]);
+ return true;
+}
+function needsName(){return !(S.name||'').trim()}
+function askName(){
+ if(!needsName())return;
+ $('name-ask').value='';
+ $('namepop').hidden=false;
+ setTimeout(()=>$('name-ask').focus(),30);
+}
+function commitName(){
+ const v=$('name-ask').value.trim().slice(0,10);
+ if(!v){$('name-ask').focus();return}
+ S.name=v;
+ $('name').value=v;
+ $('namepop').hidden=true;
+ save();refresh();
+ sayBubble('안녕, '+v+'!');
+}
+function act(ev){
+ if(S.ending)return;
+ if(needsName()){askName();return}
+ if(pendingEv||S.pending){
+  sayBubble('먼저 돌발 상황을 골라 주세요');
+  return;
+ }
+ const r=cv.getBoundingClientRect(),dir=((ev.clientX-r.left)/r.width-0.5)*2;
+ if(activeTab==='look')return;
+ const prevEgo=S.ego,prevFat=S.fat||0;
+ let key,emoji,lines,refused=false,defiant=false,humbled=false;
+ if(activeTab==='care'){
+  const c=CARES.find(x=>x.id===careSel);
+  key=c.id;emoji=c.e;lines=c.l;
+  if((key==='study'||key==='exercise'||key==='wash')&&refuses(key)){
+   refused=true;
+   S.ego=clamp(S.ego+0.85);markEgo();
+   S.mood=clamp(S.mood-2);
+   if(key==='study')S.hunger=clamp(S.hunger-1);
+   if(key==='exercise'){S.hunger=clamp(S.hunger-1);S.clean=clamp(S.clean-1)}
+   setFace('smug',1100);tv+=6;
+  }else{
+   applyCare(key);
+   humbled=key==='teach'&&prevEgo>=28&&prevEgo-S.ego>=5&&S.ego<30;
+   const warm=['pat','feed','play','sing','heal'].includes(key);
+   setFace(key==='teach'?(S.ego>=28?'smug':'normal'):warm?'happy':'normal',1000);
+   if(key!=='heal'&&key!=='teach')jv=3.2;
+   sv+=1.5;
+  }
+ }else if(activeTab==='hit'){
+  const t=TOOLS.find(x=>x.id===S.tool)||TOOLS[0];
+  emoji=t.e;lines=t.l;
+  key='hit';
+  const cocky=S.ego>=28;
+  grow('manner',-(cocky?3.4:2));
+  grow('social',-0.6);
+  S.spoil=clamp(S.spoil-1);
+  S.ego=clamp(S.ego-0.35);
+  S.mood=clamp(S.mood-t.d*4);
+  if(Math.random()<t.d*0.15)S.bruise=Math.min(5,S.bruise+1);
+  defiant=cocky&&Math.random()<0.75;
+  setFace('hurt',800);bump(dir,t.d);
+ }else return;
+ markEgo();
+ S.cnt[key]++;
+ fx(emoji,ev);
+ if(!noteEgo(prevEgo)&&!noteFat(prevFat))say(lines,key,{refused,defiant,humbled});
+ S.sinceEv=(S.sinceEv||0)+1;
+ if(total()>=100)S.ending=pickEnding();
+ save();refresh();
+ if(S.ending){showEnd();return}
+ if(S.sinceEv>=5&&total()>=4&&Math.random()<0.38)rollEvent();
+}
+let dragging=false,dx0=0,dy0=0,lastX=0,moved=0;
+cv.addEventListener('pointerdown',e=>{dragging=true;dx0=lastX=e.clientX;dy0=e.clientY;moved=0;rotV=0;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!dragging)return;const d=e.clientX-lastX;lastX=e.clientX;moved+=Math.abs(d);rotY+=d*0.012;rotV=d*0.6});
+cv.addEventListener('pointerup',e=>{dragging=false;cv.style.cursor='grab';if(moved<6)act(e)});
+cv.addEventListener('pointercancel',()=>{dragging=false});
+
+function buildBtns(id,list,get,set){
+ $(id).innerHTML=list.map(x=>`<button data-id="${x.id}" class="${get()===x.id?'on':''}">${x.e} ${x.n}</button>`).join('');
+ $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.id);buildBtns(id,list,get,set)};
+}
+buildBtns('tools',TOOLS,()=>S.tool,v=>{S.tool=v;save()});
+buildBtns('cares',CARES,()=>careSel,v=>{careSel=v});
+function buildStyles(){
+ $('styles').innerHTML=STYLES.map((n,i)=>`<button data-i="${i}" class="${S.style===i?'on':''}">${n}</button>`).join('');
+}
+buildStyles();
+$('styles').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.style=+b.dataset.i;buildStyles();buildHair();updateCrown()};
+document.querySelectorAll('.fold > summary').forEach(sum=>{
+ sum.addEventListener('click',ev=>{
+  ev.preventDefault();
+  sum.parentElement.open=!sum.parentElement.open;
+ });
+});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+ activeTab=b.dataset.t;
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));
+});
+['skin','hair','cloth'].forEach(k=>{$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;applyColors()}});
+$('name').value=S.name;$('name').oninput=()=>{S.name=$('name').value||'세히';renderBars();renderStats()};
+$('vib').checked=S.vib;$('shk').checked=S.shk;
+$('vib').onchange=()=>{S.vib=$('vib').checked;save()};
+$('shk').onchange=()=>{S.shk=$('shk').checked;save()};
+$('rand').onclick=()=>{
+ const rc=()=>'#'+[0,0,0].map(()=>Math.floor(60+Math.random()*180).toString(16).padStart(2,'0')).join('');
+ const sk=['#ffd9bd','#f5c6a0','#e0a982','#c68863','#fbe3d0'];
+ S.skin=sk[Math.floor(Math.random()*sk.length)];S.hair=rc();S.cloth=rc();S.style=Math.floor(Math.random()*STYLES.length);
+ ['skin','hair','cloth'].forEach(k=>$(k).value=S[k]);
+ buildStyles();buildHair();applyColors();updateCrown();save();
+};
+setInterval(()=>{
+ if(S.ending||needsName())return;
+ const picky=S.ego>=40?1.55:S.spoil>=30?1.25:1;
+ S.hunger=clamp(S.hunger-1.2*picky);
+ S.clean=clamp(S.clean-0.8);
+ if(S.hunger<30||S.clean<30)S.mood=clamp(S.mood-1);
+ if(S.hunger>86)S.fat=clamp((S.fat||0)+0.08);
+ else if(S.hunger<28)S.fat=clamp((S.fat||0)-0.04);
+ if(S.ego>=36)S.mood=clamp(S.mood-0.7);
+ if(S.spoil>=50){S.ego=clamp(S.ego+0.15);markEgo()}
+ let tantrum=false;
+ if(!S.pending&&!pendingEv&&S.ego>=40&&S.mood<38&&Math.random()<0.34){
+  tantrum=true;
+  sayBubble(VOICE.tantrum[Math.floor(Math.random()*VOICE.tantrum.length)]);
+  setFace('smug',1200);
+ }
+ if(!S.pending&&!pendingEv&&(S.sinceEv||0)>=8&&total()>=6&&Math.random()<0.22)rollEvent();
+ if(!tantrum&&!pendingEv&&(face==='normal'||face==='smug'||face==='hurt'))face=idleFace();
+ save();refresh();
+},5000);
+$('ev-choices').onclick=e=>{
+ const b=e.target.closest('button');
+ if(!b||!pendingEv)return;
+ const c=pendingEv.choices[+b.dataset.i];
+ const prev=S.ego,prevFat=S.fat||0;
+ c.apply();markEgo();
+ S.recent=(S.recent||[]).concat(pendingEv.id).slice(-7);
+ S.pending=null;S.sinceEv=0;pendingEv=null;
+ $('event').hidden=true;
+ sayBubble(typeof c.line==='function'?c.line():c.line);
+ if(noteFat(prevFat)){}
+ setFace(c.face||'happy',1200);
+ jv=2.8;
+ if(noteEgo(prev)){}
+ save();refresh();
+};
+
+$('name-ok').onclick=commitName;
+$('name-ask').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commitName()}});
+buildHair();face=idleFace();refresh();resize();loop();if(S.ending)showEnd();
+if(needsName())askName();
+else if(!S.ending&&S.pending){
+ const ev=EVENTS.find(e=>e.id===S.pending);
+ if(ev)openEvent(ev,true);else S.pending=null;
+}
+</script>
+</body>
+</html>
