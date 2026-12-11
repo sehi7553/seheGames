@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>세히 키우기</title>
+<title>미니미 키우기</title>
 <meta name="claude:search" content="세히라는 3D 캐릭터를 100번의 손길로 키우는 육성 게임입니다. 밥, 씻기기, 책, 운동, 노래, 놀이, 타이르기로 지능, 체력, 감성, 인성, 사회성, 끈기, 매력, 호기심을 키웁니다. 너무 때리면 불량배가 되고, 너무 오냐오냐하면 응석이 건방으로 굳어 금수저나 갑질 사장이 됩니다. 한 번 고쳐도 다시 오냐오냐하면 건방이 되살아납니다. 건방진 세히는 말을 안 듣고 능력도 잘 안 늡니다. 24가지 엔딩으로 장래가 정해집니다. 말랑한 클레이 인형 같은 파스텔 3D 느낌입니다.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -105,7 +105,7 @@ textarea{height:90px}
 </head>
 <body>
 <main>
-<div class="top"><h1 id="title">세히 키우기</h1></div>
+<div class="top"><h1 id="title">미니미 키우기</h1></div>
 <div class="gauge" id="prog"><div class="nm"><span>장래</span><em>0/100</em></div><i><b style="width:0%"></b></i></div>
 <div class="stage" id="stage"><canvas id="cv"></canvas><p id="bubble"></p></div>
 <div class="event" id="namepop" hidden>
@@ -531,7 +531,8 @@ function meter(name,value,cls){
 }
 function renderBars(){
  $('bars').innerHTML=[['배부름',S.hunger,'b-hunger'],['청결',S.clean,'b-clean'],['기분',S.mood,'b-mood'],['살',S.fat||0,'b-fat']].map(([n,v,c])=>meter(n,v,c)).join('');
- $('title').textContent=(S.name||'세히')+' 키우기';
+ $('title').textContent='미니미 키우기';
+ document.title='미니미 키우기';
 }
 const total=()=>Object.values(S.cnt).reduce((a,b)=>a+b,0);
 function renderProg(){
