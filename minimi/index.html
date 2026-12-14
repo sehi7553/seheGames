@@ -531,8 +531,9 @@ function meter(name,value,cls){
 }
 function renderBars(){
  $('bars').innerHTML=[['배부름',S.hunger,'b-hunger'],['청결',S.clean,'b-clean'],['기분',S.mood,'b-mood'],['살',S.fat||0,'b-fat']].map(([n,v,c])=>meter(n,v,c)).join('');
- $('title').textContent='미니미 키우기';
- document.title='미니미 키우기';
+ const gameTitle=nm()+' 키우기';
+ $('title').textContent=gameTitle;
+ document.title=gameTitle;
 }
 const total=()=>Object.values(S.cnt).reduce((a,b)=>a+b,0);
 function renderProg(){
@@ -844,7 +845,7 @@ function commitName(){
  $('name').value=v;
  $('namepop').hidden=true;
  save();refresh();
- sayBubble('안녕, '+v+'!');
+ sayBubble('안녕~!');
 }
 function act(ev){
  if(S.ending)return;
